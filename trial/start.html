@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'none'; style-src '@@CSS_HASH@@'; script-src '@@JS_HASH@@'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>交齐了 · 自助试用</title>
+  <style>@@CSS@@</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <div class="brand"><svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#035b50"/><path d="M8 10h8l3 3h9v14H8z" fill="#bef38d"/><path d="m13 19 3 3 7-7" fill="none" stroke="#035b50" stroke-width="2.6"/></svg>交齐了 <span>自助试用</span></div>
+    <nav aria-label="试用指南"><a href="#help">遇到问题</a><a href="#feedback">自愿反馈</a></nav>
+  </div>
+</header>
+<main class="wrap">
+  <noscript>请完整解压后，用支持 JavaScript 的桌面浏览器打开 START.html。自检和反馈功能需要 JavaScript。</noscript>
+  <div class="intro">
+    <div>
+      <p class="eyebrow">社团招募　/　虚构练习</p>
+      <h1>三份材料，交出两份 PDF</h1>
+      <p>试试把同一份培训记录用两次。只用包里的练习件，全程离线，结果留在自己电脑上。</p>
+    </div>
+    <div class="switch">
+      <label for="round">练习任务</label>
+      <select id="round" autocomplete="off"><option value="first">初次报名</option><option value="update">补交获奖证明</option></select>
+    </div>
+  </div>
+  <div class="columns">
+    <section aria-labelledby="steps">
+      <h2 id="steps">准备青禾队的材料</h2>
+      <p class="sub" id="roundHint">先把整个试用包解压到新文件夹。保留本页，生成后回来核对。</p>
+      <a id="launch" href="@@APP@@" target="_blank" rel="noopener noreferrer">打开交齐了 <span aria-hidden="true">↗</span><span class="sr">（新标签页）</span></a>
+      <ol>
+        <li><h3>点「打开清单」</h3>
+        <p>选取 <strong id="listPath">练习 / 社团清单.txt</strong>。本轮请跳过应用里的「用模拟文件试跑」。</p></li>
+        <li><h3>按名称选 PDF</h3>
+        <p>在「练习」文件夹找报名表、培训记录和活动说明。培训记录只需选一次。<span id="extraHint">获奖证明留空。</span></p></li>
+        <li><h3>填前缀，生成并下载</h3>
+        <p>文件名前缀填 <strong>青禾队</strong>，点「生成 2 份 PDF」。逐个点击绿色文件名下载，打开两份成品看一遍。</p></li>
+      </ol>
+    </section>
+    <section aria-labelledby="review">
+      <h2 id="review">核对这两份成品</h2>
+      <p class="sub">回到这里，按住 Ctrl 或 ⌘ 一起选中下载的两份 PDF。只核对本次练习的文件名和内容，不上传文件。</p>
+      <div class="expected">
+        <div>青禾队-社团报名.pdf <strong id="firstCount">3 页</strong></div>
+        <div>青禾队-活动审核.pdf <strong>3 页</strong></div>
+      </div>
+      <label class="picker">
+        <input type="file" id="checkFiles" accept=".pdf,application/pdf" multiple aria-label="选择两份练习成品核对">
+        <svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8"><path d="M3 5h6l2 2h10v13H3zM8 13l3 3 5-5"/></svg>
+        选择两份成品核对
+      </label>
+      <p id="verdict" role="status" data-state="idle">也可以不选文件，直接按下方页码核对。</p>
+      <details id="order">
+        <summary>查看每页应有的编号</summary>
+        <h3>社团报名</h3><p id="firstOrder">A-72/1 → A-13/1 → A-13/2</p>
+        <h3>活动审核</h3><p>A-13/1 → A-13/2 → A-26/1</p>
+        <p>两份文件都有培训记录的两页。练习件标有 PRACTICE ONLY，不能用来正式提交。</p>
+      </details>
+      <button type="button" id="switchRound">继续练习补件 →</button>
+    </section>
+  </div>
+  <details id="help">
+    <summary>打开失败、下载被改名，或者想重试？</summary>
+    <p>请先完整解压，保留所有文件的相对位置。在桌面浏览器中打开 START.html，不要使用压缩包或聊天软件的预览。新标签页没打开时，可直接双击同目录内的 JiaQile 应用 HTML。</p>
+    <p>浏览器可能给同名文件加上 (1)。把新旧成品分开放，确认内容后再恢复本页列出的文件名。不要覆盖此前的版本。转印、编辑或重存会改变内容，自检只识别本包生成的原始练习成品。</p>
+    <p>选错清单或混入其他材料时，重新打开应用并从第 1 步开始。关闭页面会清除本页的临时状态，保留原件和下载。这里没有自动提交或远程协助。</p>
+  </details>
+  <section id="feedback" aria-labelledby="feedbackTitle">
+    <h2 id="feedbackTitle">这次用得怎么样？<span class="chip">可跳过</span></h2>
+    <p class="sub">选两项就能生成一段本地文字。页面不会发送任何反馈，直接关闭也可以。</p>
+    <div class="fields">
+      <label>这次的结果
+        <select id="feedbackOutcome" autocomplete="off">
+          <option value="">请选择</option><option value="done">已完成并核对</option>
+          <option value="stuck">遇到问题没完成</option><option value="quit">中途退出</option>
+        </select>
+      </label>
+      <label>最想反馈的步骤
+        <select id="feedbackStep" autocomplete="off">
+          <option value="">请选择</option><option value="open">打开应用</option>
+          <option value="list">导入清单</option><option value="choose">选择材料</option>
+          <option value="generate">生成与下载</option><option value="verify">核对成品</option>
+          <option value="other">整体体验</option>
+        </select>
+      </label>
+      <label>首次结果（可选）
+        <select id="feedbackFirst" autocomplete="off">
+          <option value="">不填写</option><option value="right">名称和内容都正确</option><option value="wrong">修改后才正确</option><option value="unknown">没完成核对</option>
+        </select>
+      </label>
+    </div>
+    <label for="feedbackText">文字预览</label>
+    <textarea id="feedbackText" rows="5" readonly autocomplete="off" placeholder="选好后会在此显示，只有版本、练习任务和你选的答案。"></textarea>
+    <div class="actions"><button id="copyNote" type="button" disabled>复制文字</button><button type="button" id="saveNote" disabled>保存为 TXT</button><button type="button" id="clearNote">清空反馈</button><span id="noteStatus" role="status"></span></div>
+    <p class="small">若你从公开 GitHub 仓库下载，可自愿把预览文字粘贴到该项目的 Issues →「体验反馈」。公开留言会显示账号和正文。请勿附上文件、截图、姓名或联系方式。没有公开入口时，无需发送。</p>
+  </section>
+</main>
+<footer class="wrap"><span>交齐了 JiaQile · @@VERSION@@</span><span>虚构练习 · 无需账号 · 不收集操作记录</span></footer>
+<script>@@JS@@</script>
+</body>
+</html>

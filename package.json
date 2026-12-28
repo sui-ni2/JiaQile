@@ -1,0 +1,25 @@
+{
+  "name": "jiaqile",
+  "version": "0.2.0-rc.1",
+  "private": true,
+  "description": "Share a blank checklist and assemble ordered PDFs offline on each participant's device.",
+  "license": "MIT",
+  "engines": { "node": ">=22.2.0" },
+  "scripts": {
+    "test": "node --test",
+    "check:vendor": "node tools/bundle.cjs --check",
+    "test:browser": "node tools/browser-check.cjs",
+    "release:local": "node tools/release.cjs",
+    "check:release": "node tools/release.cjs --check dist"
+  },
+  "devDependencies": {
+    "@pdf-lib/standard-fonts": "1.0.0",
+    "@pdf-lib/upng": "1.0.1",
+    "axe-core": "4.14.1",
+    "fflate": "0.8.4",
+    "pako": "1.0.11",
+    "pdf-lib": "1.17.1",
+    "playwright": "1.62.1",
+    "tslib": "1.14.1"
+  }
+}

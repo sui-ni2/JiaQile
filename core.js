@@ -1,0 +1,136 @@
+// Browser and Node share one parser. Only the text format crosses devices.
+(() => {
+  'use strict';
+  const example = '[报名材料]\n报名表\n在读证明\n获奖证书?\n\n[资格复核]\n在读证明\n参赛声明';
+  const unsafe = /[<>:"/\\|?*\[\]{}\u0000-\u001f\u007f-\u009f\u00ad\u061c\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff\ufffd]/u;
+  const token = (s, max = 50) => {
+    const v = s.trim().normalize('NFC');
+    if (!v || v.length > max || unsafe.test(v) || v.endsWith('.')) {
+      throw Error('请使用 1 至 ' + max + ' 个字符，去掉特殊符号和末尾句点。');
+    }
+    return v;
+  };
+
+  function decodeList(data) {
+    if (data.byteLength > 16384) throw Error('清单不能超过 16 KiB，请拆成多份。');
+    try {
+      return new TextDecoder('utf-8', { fatal:true }).decode(data);
+    } catch {
+      throw Error('清单不是 UTF-8 文本，请用记事本另存为 UTF-8 编码的 .txt。');
+    }
+  }
+
+  function custom(text) {
+    const source = text.replace(/^\ufeff/, '').replace(/\r\n?/g, '\n');
+    if (source.length > 4096) throw Error('清单太长，请拆成不超过 4096 个字符的清单。');
+    const outputs = [];
+    const seen = new Set();
+    let count = 0, heading = 0;
+    const fail = (number, reason) => { throw Error('第 ' + number + ' 行：' + reason); };
+    const finish = () => {
+      if (heading && !outputs.at(-1).items.some(x => !x.optional)) {
+        fail(heading, '这一组至少需要一项必交材料，名称后不要加问号。');
+      }
+    };
+    for (const [index, raw] of source.split('\n').entries()) {
+      const line = raw.trim();
+      if (!line) continue;
+      const number = index + 1;
+      const header = /^(?:\[(.*)\]|【(.*)】|［(.*)］)$/u.exec(line);
+      const readToken = value => {
+        try { return token(value); } catch (e) { fail(number, e.message); }
+      };
+      if (header) {
+        finish();
+        heading = number;
+        const rawTitle = (header[1] ?? header[2] ?? header[3]).trim().replace(/\.pdf$/i, '');
+        if (/\.pdf$/i.test(rawTitle)) fail(number,'组名不需要重复的 .pdf 后缀。');
+        const title = readToken(rawTitle);
+        if (seen.has(title.toLowerCase())) fail(number,'每份输出文件要有不同的名称。');
+        if (outputs.length === 8) fail(number,'最多设置 8 份 PDF，请拆分清单。');
+        seen.add(title.toLowerCase());
+        outputs.push({ title, name:'{name}-' + title + '.pdf', items:[] });
+        continue;
+      }
+      if (!outputs.length || /^[\[【［]|[\]】］]$/u.test(line)) {
+        fail(number,'请用成对的方括号写组名，例如 [报名材料]。');
+      }
+      const optional = /[?？]$/u.test(line);
+      const label = readToken(optional ? line.slice(0,-1) : line);
+      if (label.endsWith('？')) fail(number, '选填项末尾只需一个问号。');
+      const key = 'local_' + label;
+      const group = outputs.at(-1);
+      if (group.items.some(x => x.key === key)) fail(number, '本组材料名重复，请给不同材料分别命名。');
+      if (++count > 40) fail(number,'总共最多 40 项，跨组复用也要计入。');
+      group.items.push({ key, label, optional });
+    }
+    if (!outputs.length) throw Error('请先写一组清单，例如 [报名材料]，下一行写报名表。');
+    finish();
+    return { id:'custom', title:'我的清单', historical:false, outputs, notes:[] };
+  }
+
+  // Export only group names and item labels, never local filenames or options.
+  function serialize(rule) {
+    if (rule.id !== 'custom') throw Error('历史练习不能导出为当前清单。');
+    return rule.outputs.map(o => [
+      '[' + o.title + ']', ...o.items.map(i => i.label + (i.optional ? '?' : ''))
+    ].join('\n')).join('\n\n');
+  }
+
+  function fields(rules, options) {
+    const unique = new Map();
+    for (const r of rules) for (const o of r.outputs) for (const entry of o.items) {
+      if (entry.when && !options[entry.when]) continue;
+      const f = unique.get(entry.key) || { ...entry, optional:true, hints:[], owners:[], groups:[], optionalGroups:[] };
+      f.optional = f.optional && !!entry.optional;
+      if (!f.owners.includes(r.id)) f.owners.push(r.id);
+      if (entry.hint && !f.hints.includes(entry.hint)) f.hints.push(entry.hint);
+      if (o.title) f.groups.push(o.title);
+      if (o.title && entry.optional) f.optionalGroups.push(o.title);
+      unique.set(entry.key, f);
+    }
+    return Array.from(unique.values());
+  }
+
+  function filenames(rule, info) {
+    const names = new Set();
+    return rule.outputs.map((o, index) => {
+      let name;
+      if (!rule.historical && info.filenames) {
+        const base = (info.filenames[index] || '').trim().replace(/\.pdf$/i, '');
+        if (!base) throw Error('请填写第 ' + (index + 1) + ' 份文件的名称。');
+        if (/\.pdf$/i.test(base)) throw Error('请去掉重复的 .pdf 后缀。');
+        name = token(base, 110) + '.pdf';
+      } else {
+        name = o.name.replace(/\{(name|major)\}/g, (_, k) => token(info[k] || ''));
+      }
+      if (/^(?:con|aux|prn|nul|(?:com|lpt)[1-9¹²³]) *\./i.test(name)) {
+        throw Error('这是系统保留的文件名，请换一个名称。');
+      }
+      if (new TextEncoder().encode(name).length > 255) {
+        throw Error('第 ' + (index + 1) + ' 份文件名过长，请缩短前缀或名称。');
+      }
+      if (names.has(name.toLowerCase())) throw Error('文件名重复，请给每份 PDF 分别命名。');
+      names.add(name.toLowerCase());
+      return name;
+    });
+  }
+
+  function plan(rule, info, files) {
+    const names = filenames(rule, info);
+    const missing = new Set();
+    const outputs = rule.outputs.map((o, index) => {
+      const keys = [];
+      for (const x of o.items) {
+        if (x.when && !info[x.when]) continue;
+        if (files.has(x.key)) keys.push(x.key);
+        else if (!x.optional) missing.add(x.label);
+      }
+      return { name:names[index], keys };
+    });
+    const subject = (rule.subject || '').replace(/\{(name|major)\}/g, (_,k) => token(info[k] || ''));
+    return { missing:[...missing], outputs:missing.size ? [] : outputs, subject };
+  }
+
+  globalThis.JQL = { example, custom, fields, filenames, plan, serialize, decodeList };
+})();

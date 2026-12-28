@@ -1,0 +1,77 @@
+name: Offline release checks
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, node: 22, browsers: false }
+          - { os: ubuntu-24.04, node: 24, browsers: true }
+          - { os: windows-2025, node: 24, browsers: false }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - name: Test without npm packages
+        run: node --test
+      - name: Build from the checkout alone
+        run: node tools/release.cjs
+      - name: Compare with a fresh build
+        run: node tools/release.cjs --check dist
+      - name: Verify the separate trial and candidate snapshot
+        run: |
+          node tools/trial.cjs
+          node tools/trial.cjs --check
+          node tools/prepare-preview.cjs
+          node tools/prepare-preview.cjs --check
+      - name: Verify the trial archive on Linux
+        if: runner.os == 'Linux'
+        working-directory: work/trial
+        run: |
+          sha256sum --check TRIAL-SHA256.txt
+          unzip -t ./*-trial.zip
+      - name: Check SHA-256 and ZIP integrity
+        if: runner.os == 'Linux'
+        working-directory: dist
+        run: |
+          sha256sum --check SHA256SUMS.txt
+          unzip -t ./*-offline.zip
+      - name: Test Windows extraction
+        if: runner.os == 'Windows'
+        run: |
+          $archive = Get-ChildItem -LiteralPath dist -Filter '*-offline.zip' -File
+          Expand-Archive -LiteralPath $archive.FullName -DestinationPath work/extracted
+          if (-not (Test-Path -LiteralPath work/extracted/index.html)) { throw 'Missing entry page' }
+          $trial = Get-ChildItem -LiteralPath work/trial -Filter '*-trial.zip' -File
+          Expand-Archive -LiteralPath $trial.FullName -DestinationPath work/try-local
+          if (-not (Test-Path -LiteralPath work/try-local/START.html)) { throw 'Missing trial page' }
+          if (-not (Test-Path -LiteralPath 'work/try-local/补件/社团清单-新版.txt')) { throw 'Missing exercise' }
+      - name: Install locked development dependencies
+        run: npm ci --ignore-scripts
+      - name: Rebuild and compare bundled JavaScript and license notices
+        run: node tools/bundle.cjs --check
+      - name: Set up test browsers
+        if: matrix.browsers
+        run: npx playwright install --with-deps chromium firefox
+      - name: Exercise both release formats with synthetic documents
+        if: matrix.browsers
+        run: node tools/browser-check.cjs --release dist --browsers chromium,firefox
+      - name: Exercise both trial rounds and local feedback
+        if: matrix.browsers
+        run: node tools/check-trial.cjs work/trial --browsers chromium,firefox
