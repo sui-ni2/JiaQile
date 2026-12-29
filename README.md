@@ -8,7 +8,7 @@
 
 **负责报名或补件？** [给全组制表](#给全组制表) · [两份 PDF，哪些材料能共用？](docs/PAIRS.md) · [目录还是课件？](docs/COURSE.md)
 
-**[直接下载单文件版](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.5/JiaQile-0.2.0-rc.5.html)** · [自助试用包](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.5/JiaQile-0.2.0-rc.5-trial.zip) · [完整离线包](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.5/JiaQile-0.2.0-rc.5-offline.zip) · [预发布版 v0.2.0-rc.5 与校验值](https://github.com/sui-ni2/JiaQile/releases/tag/v0.2.0-rc.5)
+**[直接下载单文件版](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.6/JiaQile-0.2.0-rc.6.html)** · [自助试用包](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.6/JiaQile-0.2.0-rc.6-trial.zip) · [完整离线包](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.6/JiaQile-0.2.0-rc.6-offline.zip) · [预发布版 v0.2.0-rc.6 与校验值](https://github.com/sui-ni2/JiaQile/releases/tag/v0.2.0-rc.6)
 
 **要交匿名版？** 同名材料在各组共用同一份文件。把两组的「封面」改成「实名封面」和「匿名封面」，分别选件。点「逐份命名」后还要改掉匿名件中预填的个人信息。打开成品，核对文件名、每一页和元数据。工具不会匿名化。
 
@@ -48,7 +48,7 @@
 
 ### 收到别人的清单
 
-**先核对最新通知。** 若有人手动改过清单，文件名可能仍带另一版的码。请用页面显示的清单码与通知比对，核对必交项和顺序。rc.5 打开带码的标准下载名时，若两码不一致，会先显示两个码和清单正文。拿不准就点「另选清单」。按 Esc 会保留选件并暂停生成和分享。确认正文符合通知后，才选「已核对，使用正文」。普通自命名文本、粘贴和无法显示码的环境请逐行核对。
+**先核对最新通知。** 若有人手动改过清单，文件名可能仍带另一版的码。请用页面显示的清单码与通知比对，核对必交项和顺序。rc.6 打开带码的标准下载名时，若两码不一致，会先显示两个码和清单正文。拿不准就点「另选清单」。按 Esc 会保留选件并暂停生成和分享。确认正文符合通知后，才选「已核对，使用正文」。普通自命名文本、粘贴和无法显示码的环境请逐行核对。
 
 1. 点「打开清单」选择对方的 `.txt`。仅收到文字时，点「编辑清单」，全选原文，用单独发来的清单正文完整替换，再点「应用清单」。**不要粘贴整条通知。** 比如末尾的「周五前交件」会被当成一项材料。粘贴没有文件名核验，请对照通知核对清单码、份数和每一项。
 2. 每项选一个普通 PDF，或把文件拖到对应行。所有组均可选的项目可以留空。选择的先后不影响成品顺序。

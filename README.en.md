@@ -8,7 +8,7 @@
 
 **Organizing a registration or revision?** [Make a group checklist](#if-you-organize-a-group) · [Which files can two PDFs share?](docs/PAIRS.md#english) · [Directory or slides?](docs/COURSE.md#english)
 
-**[Download the app](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.5/JiaQile-0.2.0-rc.5.html)** · [Guided trial ZIP](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.5/JiaQile-0.2.0-rc.5-trial.zip) · [Offline folder ZIP](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.5/JiaQile-0.2.0-rc.5-offline.zip) · [v0.2.0-rc.5 prerelease & checksums](https://github.com/sui-ni2/JiaQile/releases/tag/v0.2.0-rc.5)
+**[Download the app](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.6/JiaQile-0.2.0-rc.6.html)** · [Guided trial ZIP](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.6/JiaQile-0.2.0-rc.6-trial.zip) · [Offline folder ZIP](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.6/JiaQile-0.2.0-rc.6-offline.zip) · [v0.2.0-rc.6 prerelease & checksums](https://github.com/sui-ni2/JiaQile/releases/tag/v0.2.0-rc.6)
 
 **Preparing a blind review copy?** Matching labels reuse one file. Give the two covers different labels, such as “Named cover” and “Anonymous cover”, and select each separately. Click 逐份命名 and remove identifying text from the prefilled review filename. Open the result and check its name, every page and the metadata. The app cannot anonymize documents.
 
@@ -50,7 +50,7 @@ The optional award certificate was skipped. Click 清空材料 (Clear materials)
 
 ### If someone sent you a checklist
 
-**Check the latest notice.** An edited text file can still have another revision's name. Compare the code on screen with the notice and check the required items and order. If a code in the suggested filename disagrees with the text, rc.5 shows both codes and the checklist before import. Choose 另选清单 to pick another file. Escape keeps the current selections and pauses generation and sharing. Choose 已核对，使用正文 only if the displayed text matches the notice. Check other filenames, pasted text and lists without codes line by line.
+**Check the latest notice.** An edited text file can still have another revision's name. Compare the code on screen with the notice and check the required items and order. If a code in the suggested filename disagrees with the text, rc.6 shows both codes and the checklist before import. Choose 另选清单 to pick another file. Escape keeps the current selections and pauses generation and sharing. Choose 已核对，使用正文 only if the displayed text matches the notice. Check other filenames, pasted text and lists without codes line by line.
 
 1. Click 打开清单 (Open checklist) to load the `.txt`. For text, click 编辑清单 (Edit), select all, replace the entire draft with the blank requirements alone and click 应用清单 (Apply). A short note such as “Due Friday” on its own line can become a required item. Pasted text has no filename check. Compare the code, output count and every item with the current notice.
 2. Click 选择 PDF (Choose PDF) or drop one ordinary PDF on each row. You may omit an item if it is optional in every group. The checklist determines page order, regardless of selection order.
