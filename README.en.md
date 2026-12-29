@@ -6,9 +6,9 @@
 
 JiaQile is designed for groups preparing repeated submissions, such as club registrations and competition reviews. It needs no account or server. The app has no upload or analytics features. The interface is in Simplified Chinese. The steps below give the exact button labels.
 
-**[Download the app](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.1/JiaQile-0.2.0-rc.1.html)** · [Guided trial ZIP](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.1/JiaQile-0.2.0-rc.1-trial.zip) · [Offline folder ZIP](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.1/JiaQile-0.2.0-rc.1-offline.zip) · [v0.2.0-rc.1 prerelease & checksums](https://github.com/sui-ni2/JiaQile/releases/tag/v0.2.0-rc.1)
+**[Download the app](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.2/JiaQile-0.2.0-rc.2.html)** · [Guided trial ZIP](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.2/JiaQile-0.2.0-rc.2-trial.zip) · [Offline folder ZIP](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.2/JiaQile-0.2.0-rc.2-offline.zip) · [v0.2.0-rc.2 prerelease & checksums](https://github.com/sui-ni2/JiaQile/releases/tag/v0.2.0-rc.2)
 
-**Version note** — The public downloads above are rc.1. If importing a revised list or choosing an optional PDF failed, stop and reopen the intended list. Check selections and any saved outputs for omissions. Checklist codes, change summaries and duplicate warnings across outputs described below apply to the rc.2 source and its builds.
+**Upgrading from rc.1** — If importing or selecting an optional item failed, reopen the correct checklist in rc.2 and select the inputs again. Keep the two rounds separate and check each page before submitting.
 
 ![The practice run shows three required items and two PDFs. Enrollment appears on page 2 of the first output and page 1 of the second.](docs/images/practice.png)
 

@@ -6,9 +6,9 @@
 
 适合社团报名、竞赛资格复核、申请材料等重复收件场景。无账号、无上传、无遥测，可断网使用。界面为简体中文。
 
-**[直接下载单文件版](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.1/JiaQile-0.2.0-rc.1.html)** · [自助试用包](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.1/JiaQile-0.2.0-rc.1-trial.zip) · [完整离线包](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.1/JiaQile-0.2.0-rc.1-offline.zip) · [预发布版 v0.2.0-rc.1 与校验值](https://github.com/sui-ni2/JiaQile/releases/tag/v0.2.0-rc.1)
+**[直接下载单文件版](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.2/JiaQile-0.2.0-rc.2.html)** · [自助试用包](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.2/JiaQile-0.2.0-rc.2-trial.zip) · [完整离线包](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.2/JiaQile-0.2.0-rc.2-offline.zip) · [预发布版 v0.2.0-rc.2 与校验值](https://github.com/sui-ni2/JiaQile/releases/tag/v0.2.0-rc.2)
 
-**版本提示**　上方公开下载为 rc.1。若打开新清单报错或选填文件添加失败，请先停止生成，重新打开正确清单，核实选件和已下载成品。下文的清单码、变更提示和跨组同件提醒适用于 rc.2 源码及其构建。
+**从 rc.1 更新**　若曾在导入清单或选择可选项时报错，请用 rc.2 打开正确清单，重新选件，逐页复核后再提交。两轮同名成品请分开存放。
 
 ![交齐了的参赛示例。三项必交材料生成两份文件，右侧可核对共用材料所在页码。](docs/images/practice.png)
 
