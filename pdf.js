@@ -151,6 +151,25 @@
     return true;
   }
 
+  // Compare exact bytes across distinct labels, including renamed copies.
+  // Keep a candidate only while a different, unread key has the same size.
+  // Single-use sizes and intended reuse of one checklist key cost no extra read.
+  function compareLabels(jobs) {
+    const sizes = new Map();
+    for (const job of jobs) for (const {key,file} of job.inputs) {
+      if (!sizes.has(file.size)) sizes.set(file.size,{unread:new Set(),seen:[]});
+      sizes.get(file.size).unread.add(key);
+    }
+    return (key,data) => {
+      const bucket = sizes.get(data.length);
+      if (!bucket?.unread.delete(key)) return null;
+      const match = bucket.seen.find(entry=>sameBytes(entry.data,data));
+      if (!bucket.unread.size) sizes.delete(data.length);
+      else if (!match) bucket.seen.push({key,data});
+      return match ? [match.key,key] : null;
+    };
+  }
+
   async function inspectMaterial(data, lib) {
     const source = await lib.PDFDocument.load(data, {
       updateMetadata: false, ignoreEncryption: false, throwOnInvalidObject: true
@@ -179,6 +198,7 @@
     };
     checkpoint();
     const { jobs, lastUse } = prepare(plan, files);
+    const compare = compareLabels(jobs);
     const lib = root.PDFLib;
     if (!lib || !lib.PDFDocument) reject('PDF 组件未加载，请检查离线文件是否齐全。');
     const results = [];
@@ -192,7 +212,7 @@
       checkpoint();
       const output = await lib.PDFDocument.create({ updateMetadata: false });
       if (practice) output.setProducer(practiceMarker);
-      const previous = [], ranges = [];
+      const previous = [], ranges = [], sameInputs = [];
       for (const { key, file } of inputs) {
         // Let the browser paint progress and handle cancellation between files.
         if (onProgress) await new Promise(resolve => setTimeout(resolve,0));
@@ -204,6 +224,8 @@
           if (!cached) checkEnvelope(data, file.size);
           const same = previous.find(p => sameBytes(p.data, data));
           if (same) reject('与“' + same.name + '”内容重复，请核对材料。');
+          const pair = compare(key,data);
+          if (pair) sameInputs.push(pair);
           // Distinct sizes cannot be byte-for-byte duplicates.
           if (inputs.some(i => i.file !== file && i.file.size === data.length)) {
             previous.push({ name: file.name, data });
@@ -245,7 +267,7 @@
         if (pilot) output.setProducer(practiceMarker);
         const bytes = await output.save({ addDefaultPage: false, updateFieldAppearances: false });
         checkpoint();
-        results.push({ name, bytes, pages: output.getPageCount(), ranges, practice:practice || pilot });
+        results.push({ name, bytes, pages: output.getPageCount(), ranges, sameInputs, practice:practice || pilot });
       } catch {
         checkpoint();
         reject('“' + name + '”生成失败，请检查材料或减小文件大小。');

@@ -13,10 +13,22 @@
 逐项选择自己的普通 PDF，可选项可以跳过。填写文件名前缀，核对顺序，再生成。
 下载每一份并打开，核对内容、页数、大小、签章与最终文件名，自己提交。
 
+补件或换批次
+在原页面打开新清单，核对新增必交、改为必交和顺序调整。点「应用并重选」，重新选件和命名。
+导入失败先重试。只有确认原清单仍适用才点「继续使用原清单」。选填件未添加时请重选或明确跳过。
+清单码只反映整理要求，不能判断批次、新旧或文件内容。请与最新通知核对，无清单码时逐行核对。
+清单码在空白清单文件名和页面上。两轮成品可能同名，请分开存放，勿交旧版。
+
 制作清单
 点「编辑清单」，照例子修改。每个 [组名] 生成一份 PDF，材料每行一项，选填加 ?。
 完全同名的材料在所有对应组共用。不同版本请分别命名，例如「作品原件」和「匿名作品」。
 只写要求，别填个人信息。点「分享空白清单」，核对文本后仅转发 .txt。
+可先点「复制说明」，再下载 .txt。说明只含步骤、版本提醒、网址、份数和可用的清单码。剪贴板可能同步。
+若清单文件名含「请用rc.2或新版」，请先更新。rc.1 无法导入以【…】或［…］结尾的必交项。
+不同标签的文件内容完全相同时，先检查是否误选原件。只有确实需要共用时才确认显示下载。
+
+想预演补件？用模拟文件试跑参赛示例，再打开 examples/competition-revised.txt。
+获奖证书改为必交，新增安全承诺，报名材料的前两项对调。再试跑应为 01、02、03、04 和 01、05。
 
 仅处理可信的普通 PDF。不能代替验真、签章、脱敏或提交。不上传，选件不自动保存。
 每件不超过 30 MiB，每批累计 40 项、80 MiB、300 页，复用重复计入。
@@ -30,5 +42,14 @@ both PDFs. Check SAMPLE 01/02 and 02/03. Click 清空材料 to clear selections 
 Open a UTF-8 checklist with 打开清单 or paste it via 编辑清单. Supply one trusted ordinary PDF
 per item. 可选 means optional. Type a filename prefix, generate, download and verify every page.
 Only send the blank requirements .txt to peers. Do not enter identities in the checklist.
+For revisions, use the same tab to see new requirements and order changes. Choose 应用并重选
+to apply and reselect. Retry failed imports, or choose 继续使用原清单 only if the old list applies.
+Retry or explicitly skip a failed optional item. Compare 清单码 with the organizer's notice.
+This code cannot verify the batch, recency or PDF contents. If absent, compare line by line.
+Save each round in a separate folder as output names can repeat.
+复制说明 copies the steps, version guidance, project URL, output count and available code. Clipboards may sync.
+Use rc.2 or newer for required labels ending in 【…】 or ［…］. The suggested filename flags this case.
+Check any identical inputs under different labels before allowing downloads, especially anonymous copies.
+After practicing, try examples/competition-revised.txt. Expect SAMPLE 01/02/03/04 and 01/05.
 Identical labels reuse one file. Name anonymous and original versions differently.
 The tool does not redact, validate content, sign, upload or submit. Keep your originals.

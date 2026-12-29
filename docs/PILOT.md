@@ -4,6 +4,8 @@
 
 ## 默认从自助试用开始
 
+**版本区别**　下方下载为已发布的 rc.1。若导入或添加选填件失败，停止生成，重新打开目标清单并核对全部选件。rc.2 的源码构建在失败后暂停，原页面换清单可核对新增必交和顺序。同一批补件与下一批主动复用分开记录。
+
 完整解压 [JiaQile 试用包](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.1/JiaQile-0.2.0-rc.1-trial.zip) 到新文件夹。无需安装、注册或提供任何联系方式。也可以跳过练习，直接使用单文件应用。
 
 1. 解压后打开 `START.html`，从这里启动同目录的交齐了。用「练习」中的社团清单、三个文件和「青禾队」前缀生成第一轮。两份成品各三页。
@@ -49,3 +51,7 @@
 - **出现严重问题时**　暂停推荐受影响版本，私下核实影响，提醒用户保留原件和重新核对旧成品。在已有版本页面写清范围。使用新版本号发修复，不替换旧文件。操作遵循[安全政策](../SECURITY.md)和发布授权。
 - **有可验证改动时**　跟进 PR、记录审阅和测试，更新中英文说明与版本记录。重做依赖核对、断网实测、下载再读及校验值。不要为了频率制造空版本。
 - **每月**　复核模板来源、过期标识、依赖公告和维护负担。只在得到同意后发布无法识别个人的汇总。若无人复用，说明情况并重新检查[定位](RESEARCH.md)。不在应用内加跟踪。
+
+## English
+
+The linked rc.1 trial is optional. Stop and recheck selections if an import or optional file failed. In the rc.2 build, stay in the same tab for a revision, check the change from optional to required and reselect the inputs. Keep the two rounds in separate folders. A correction in one batch and a fresh decision to reuse the tool for a later batch are different observations. Record each only if voluntarily reported.

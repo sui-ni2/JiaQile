@@ -80,3 +80,87 @@ test('标准化后共享同一份文件，任一组必填优先，选填加入�
   assert.deepEqual(plan(rule,{name:'测试'},all).outputs[0].keys,['local_A','local_é','local_B']);
   assert.deepEqual(plan(rule,{name:'测试'},all).outputs[1].keys,['local_é']);
 });
+
+test('拒绝用空白隔开的双后缀，导出再导入不会更名或撞名', () => {
+  for (const separator of [' ', '\t', '　']) {
+    const bad = '报名.PDF' + separator + '.pdf';
+    assert.throws(() => custom('[报名]\n表\n['+bad+']\n证'),/第 3 行.*重复/);
+    assert.throws(() => JQL.filenames(custom('[组]\n表'),{filenames:[bad]}),/重复/);
+  }
+  const normal = custom('[报名 .pdf]\n表');
+  assert.deepEqual(custom(serialize(normal)),normal);
+});
+
+test('补件按共用关系计算一次，插入新项与已有项目换序分开显示',()=>{
+  const first = custom('[报名]\n甲\n乙\n奖项?\n旧件\n[审核]\n甲\n奖项?');
+  const second = custom('[报名]\n乙\n丙\n甲\n奖项\n[审核]\n甲\n丙\n奖项?');
+  const diff = JQL.changes(first,second);
+  assert.deepEqual(diff.addedRequired,['丙']);
+  assert.deepEqual(diff.promoted,['奖项']);
+  assert.deepEqual(diff.removed,['旧件']);
+  assert.deepEqual(diff.reordered,['报名']);
+  assert.deepEqual(diff.details,[
+    '报名 · 新增「丙」必交，改为必交「奖项」，移除「旧件」',
+    '报名 · 顺序调整为 乙 → 丙 → 甲 → 奖项',
+    '审核 · 新增「丙」必交'
+  ]);
+});
+
+test('跨组改为可选、迁移和增删整组，不把已有必交项误报为需补交',()=>{
+  const a=custom('[甲组]\n甲\n乙?\n移\n[乙组]\n乙\n丙\n[取消组]\n旧');
+  const b=custom('[乙组]\n丙\n乙?\n移\n[新增组]\n丙\n[甲组]\n甲\n乙\n丁?');
+  const diff=JQL.changes(a,b);
+  assert.deepEqual(diff.addedRequired,[]);
+  assert.deepEqual(diff.promoted,[]);
+  assert.deepEqual(diff.reordered,['乙组']);
+  assert.deepEqual(diff.removed,['旧']);
+  assert.match(diff.details.join('\n'),/分组顺序/);
+  assert.match(diff.details.join('\n'),/移除分组「取消组」/);
+  assert.match(diff.details.join('\n'),/新增分组「新增组」/);
+  assert.match(diff.details.join('\n'),/乙组 · 改为可选「乙」，新增「移」必交/);
+  assert.match(diff.details.join('\n'),/甲组 · 改为必交「乙」，新增「丁」可选，移除「移」/);
+  assert.deepEqual(JQL.changes(a,custom(serialize(a))).details,[]);
+});
+
+test('核对码只用标准化空白清单，换行与括号等价，改顺序或选填状态则变化',async()=>{
+  const a=custom('[报名]\né\n乙?');
+  const code=await JQL.listCode(a);
+  const hash=require('node:crypto').createHash('sha256').update(serialize(a)).digest('hex').toUpperCase();
+  assert.equal(code,hash.slice(0,5)+'-'+hash.slice(5,10));
+  assert.equal(await JQL.listCode(custom('\ufeff【报名】\r\ne\u0301\r\n 乙？\n')),code);
+  assert.notEqual(await JQL.listCode(custom('[报名]\n乙?\né')),code);
+  assert.notEqual(await JQL.listCode(custom('[报名]\né\n乙')),code);
+  assert.equal(await JQL.listCode(a,null),'');
+});
+
+test('可复用的补件清单与首轮对照，缺任一项不能生成，顺序和共用位置符合说明',()=>{
+  const text=fs.readFileSync(path.join(__dirname,'../examples/competition-revised.txt'),'utf8');
+  const revised=custom(text);
+  assert.equal(serialize(revised),text.replace(/\r/g,'').trim());
+  const diff=JQL.changes(custom(fixture),revised);
+  assert.deepEqual(diff.addedRequired,['安全承诺']);
+  assert.deepEqual(diff.promoted,['获奖证书']);
+  assert.deepEqual(diff.reordered,['报名材料']);
+  const all=new Map(fields([revised],{}).map(({key},i)=>[key,i+1]));
+  assert.equal(all.size,5);
+  const result=plan(revised,{name:'虚构组'},all);
+  assert.deepEqual(result.outputs.map(o=>o.keys.map(k=>all.get(k))),[[1,2,3,4],[1,5]]);
+  for (const key of all.keys()) {
+    const partial=new Map(all);
+    partial.delete(key);
+    assert.deepEqual(plan(revised,{name:'虚构组'},partial).outputs,[]);
+  }
+});
+
+test('带配对中文说明的材料从选填转必交可以回读，拒绝残缺标题及 UTF-8 无法表示的文字',()=>{
+  for (const label of ['证书【已盖章】','证书［盖章页］','参赛证明【第一轮】【已核验】']) {
+    const first=custom('[报名]\n表\n'+label+'?');
+    const updated=custom(serialize(first).slice(0,-1));
+    assert.deepEqual(JQL.changes(first,updated).promoted,[label]);
+    assert.deepEqual(custom(decodeList(new TextEncoder().encode(serialize(updated)))),updated);
+  }
+  for(const broken of ['材料】','［残缺','半个【标题］','表\ud800','表\udfff']) {
+    assert.throws(()=>custom('[报名]\n'+broken),/第 2 行/);
+  }
+  assert.equal(serialize(custom('[组]\n表📄')),'[组]\n表📄');
+});

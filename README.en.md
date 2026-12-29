@@ -8,6 +8,8 @@ JiaQile is designed for groups preparing repeated submissions, such as club regi
 
 **[Download the app](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.1/JiaQile-0.2.0-rc.1.html)** · [Guided trial ZIP](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.1/JiaQile-0.2.0-rc.1-trial.zip) · [Offline folder ZIP](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.1/JiaQile-0.2.0-rc.1-offline.zip) · [v0.2.0-rc.1 prerelease & checksums](https://github.com/sui-ni2/JiaQile/releases/tag/v0.2.0-rc.1)
 
+**Version note** — The public downloads above are rc.1. If importing a revised list or choosing an optional PDF failed, stop and reopen the intended list. Check selections and any saved outputs for omissions. Checklist codes, change summaries and duplicate warnings across outputs described below apply to the rc.2 source and its builds.
+
 ![The practice run shows three required items and two PDFs. Enrollment appears on page 2 of the first output and page 1 of the second.](docs/images/practice.png)
 
 ## Open the app
@@ -43,6 +45,21 @@ The optional award certificate was skipped. Click 清空材料 (Clear materials)
 3. Enter a prefix in 文件名前缀. To match a different naming convention, choose 逐份命名 (Name files individually). Both settings stay on your device.
 4. Review, generate and download each file. Open the latest copy and verify actual names, sizes, readability, page ranges, versions and signatures. Browsers may append `(1)` to repeated downloads. You submit the files yourself.
 
+### When the requirements change
+
+[See the revision screen](docs/images/revision.png) · [Contribute using two fictional lists](CONTRIBUTING.md)
+
+Open the replacement in **the same tab**. Compare the current and proposed codes with the latest notice. Choose 应用并重选 (Apply and reselect) when changing batches, even if the text is identical. Cancel to retain the original list. A failed import pauses generation and sharing. Retry, or choose 继续使用原清单 only when the previous requirements still apply.
+
+| Fictional exercise | [First checklist](examples/competition.txt) | [Revised checklist](examples/competition-revised.txt) |
+| --- | --- | --- |
+| Checklist code | `3D6C9-1A173` | `F3FAE-53118` |
+| Registration | Form → Enrollment → optional Award | Enrollment → Form → Award → Safety pledge |
+| Eligibility review | Enrollment → Declaration | Enrollment → Declaration |
+| Run the built-in samples once per list | SAMPLE 01, 02 and 02, 03 | SAMPLE 01, 02, 03, 04 and 01, 05 |
+
+The code compares blank requirements only. It cannot verify recency, origin, batch or PDF contents. Check line by line if there is no code. Save each round separately as filenames can repeat. Retry or explicitly skip a failed optional selection. Identical bytes under different labels prompt a check before downloading, especially for anonymous and original versions.
+
 ### If you organize a group
 
 Edit the starter checklist. Give each output a heading in square brackets. Put one item per line and add `?` to optional items. English labels work too.
@@ -61,6 +78,8 @@ Declaration
 - At least one item per group is required. Outputs default to `prefix-group.pdf`. All pages of each input are included in order. The app adds no cover, contents page or page numbers.
 - Matching labels mean one shared file. If an item is required in one group and optional in another, selecting it includes it in both. Use different labels for distinct versions, such as “Original work” and “Anonymous work”. JiaQile does not redact content.
 - Click 分享空白清单 (Share blank checklist), review the text, then 下载清单 .txt (Download). Only forward the plain text. **Anything you type into headings and labels will be shared.** Keep personal information out. Give recipients the current notice and deadline separately. Announce corrections and withdraw outdated lists.
+- Optionally click 复制说明 before downloading. The note includes the steps, version guidance, project URL, number of outputs and available checklist code. It omits labels, selections, paths and prefixes. Attach the blank file yourself. Nothing is sent automatically. Clipboards may sync.
+- **Recipients on rc.1** cannot import required items ending in a qualifier such as 【盖章】 or ［附页］. The rc.2 share dialog flags such lists and includes a version reminder in the suggested filename. Ask recipients to update. For compatibility, use parentheses for these suffixes in every group, review which items are shared and send the revised list and code.
 
 ## Limits and privacy
 

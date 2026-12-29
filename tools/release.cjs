@@ -8,7 +8,7 @@ const { crc32 } = require('node:zlib');
 
 const root = fs.realpathSync(path.join(__dirname, '..'));
 const scripts = ['vendor/pdf-lib.js', 'rules.js', 'core.js', 'pdf.js', 'app.js'];
-const inputs = ['index.html', 'style.css', ...scripts, 'examples/competition.txt',
+const inputs = ['index.html', 'style.css', ...scripts, 'examples/competition.txt','examples/competition-revised.txt',
   'QUICKSTART.txt', 'LICENSE', 'vendor/THIRD-PARTY-NOTICES.txt'];
 // Review these together with the lockfile, bundle.cjs and notices on a dependency update.
 const vendorHashes = {
@@ -116,6 +116,8 @@ function build() {
   const lock = JSON.parse(readText('package-lock.json'));
   assert(lock.version === version && lock.packages[''].version === version, 'Check the package-lock version');
   const files = Object.fromEntries(inputs.map(name => [name, readText(name)]));
+  assert(files['index.html'].includes('<span id="appVersion">交齐了 '+version+'</span>'),
+    'Check the visible app version against package.json');
   for (const [name, expected] of Object.entries(vendorHashes)) {
     assert.equal(sha256(files[name]), expected, 'Review dependency change in ' + name);
   }

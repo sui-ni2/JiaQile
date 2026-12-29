@@ -58,6 +58,9 @@ function targets() {
 }
 
 const example = '[报名材料]\n报名表\n在读证明\n获奖证书?\n\n[资格复核]\n在读证明\n参赛声明';
+const codeFor = text => sha(text).slice(0,10).toUpperCase().replace(/^(.{5})/,'$1-');
+const sharedName = text => '交齐了-空白清单-'+codeFor(text)+'.txt';
+const revised = fs.readFileSync(path.join(root,'examples','competition-revised.txt'),'utf8').replace(/\r/g,'').trim();
 const schoolFiles = ['企业管理-模拟同学-报名材料.pdf','企业管理-模拟同学-学术成果.pdf','2027推免生+模拟同学.pdf'];
 const sampleFiles = ['模拟同学-报名材料.pdf','模拟同学-资格复核.pdf'];
 const historyOrder = [[1,2,3,4,5,6,7,8,9],[10],[11,3,2,12,13,14]];
@@ -90,6 +93,7 @@ async function createInputs() {
   inputs.set('oversize',put('inputs/over.pdf',''));
   fs.truncateSync(inputs.get('oversize'),30*1024*1024+1);
   inputs.set('invalidList',put('inputs/not-utf8.txt',Buffer.from([255,254,0,0])));
+  inputs.set('wrongRevision',put('inputs/duplicate.txt','[报名材料]\n报名表\n证明\n证明'));
 }
 
 async function pick(page,button,filename) {
@@ -151,7 +155,7 @@ async function widthCheck(page,width) {
 }
 async function accessibility(page,run,state) {
   // The test library is injected by browser automation, never bundled in the app.
-  if (!run.a11y.length) await page.evaluate(axe.source);
+  if (!await page.evaluate(()=>!!window.axe)) await page.evaluate(axe.source);
   const issues = await page.evaluate(async() => {
     // Stay within connect-src 'none'. Axe's optional stylesheet prefetch uses XHR.
     const result = await window.axe.run(document,{preload:false,runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa']}});
@@ -162,6 +166,7 @@ async function accessibility(page,run,state) {
 }
 
 async function organizer(page,run) {
+  assert.equal(await page.innerText('#appVersion'),'交齐了 '+version);
   assert.equal(await page.locator('#progress').innerText(),'必交 0 / 3');
   await capture(page,run.id+'-home');
   for (const width of [320,375,390,640,768,865,1024,1365]) await widthCheck(page,width);
@@ -182,13 +187,50 @@ async function organizer(page,run) {
   await page.fill('#filename-0','专用文件名');
   await page.click('#save');
   assert.equal((await page.locator('#shareText').textContent()),example);
-  const shared = await getDownload(page,page.locator('#downloadList'),run.id+'/transfer','交齐了-空白清单.txt');
+  const handoff = await page.innerText('#handoff');
+  assert(handoff.includes(codeFor(example)) && !/私有前缀|专用文件名|模拟材料|\.pdf/i.test(handoff));
+  assert.match(handoff,/rc\.2.*rc\.1/);
+  assert(await page.locator('#legacyWarning').isHidden());
+  // Exercise both paths without ever reading or writing the system clipboard.
+  await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{
+    writeText:async text=>{ window.testNote=text; }
+  }}));
+  await page.click('#copyHandoff');
+  await page.locator('#copyStatus').getByText(/已复制/).waitFor();
+  assert.equal(await page.evaluate(()=>window.testNote),handoff);
+  await page.evaluate(()=>{ navigator.clipboard.writeText=async()=>{throw Error('unavailable');}; });
+  await page.click('#copyHandoff');
+  await page.locator('#copyStatus').getByText(/Ctrl/).waitFor();
+  assert.equal(await page.evaluate(()=>window.getSelection().toString()),handoff);
+  await page.evaluate(()=>{delete navigator.clipboard;delete window.testNote;});
+  const shared = await getDownload(page,page.locator('#downloadList'),run.id+'/transfer',sharedName(example));
   assert.equal(fs.readFileSync(shared,'utf8'),example);
   await page.click('#reset');
   await gone(page);
   assert.equal(await page.inputValue('#name'),'');
+  await page.click('#edit');
+  await page.fill('#text',revised);
+  await page.click('#apply');
+  await page.click('#save');
+  const update = await getDownload(page,page.locator('#downloadList'),run.id+'/transfer',sharedName(revised));
+  assert.equal(fs.readFileSync(update,'utf8'),revised);
+  const qualified = '[参赛]\n证明【盖章】\n申请表';
+  await page.click('#edit');
+  await page.fill('#text',qualified);
+  await page.click('#apply');
+  await page.click('#save');
+  await page.locator('#legacyWarning').waitFor();
+  await page.locator('#downloadList:enabled').waitFor();
+  assert(!/证明|盖章|申请表|参赛/.test(await page.innerText('#handoff')));
+  await widthCheck(page,320);
+  await accessibility(page,run,'share with rc.1 compatibility notice');
+  const filename = '交齐了-空白清单-请用rc.2或新版-'+codeFor(qualified)+'.txt';
+  const flagged = await getDownload(page,page.locator('#downloadList'),run.id+'/transfer',filename);
+  assert.equal(fs.readFileSync(flagged,'utf8'),qualified);
+  await widthCheck(page,1365);
+  run.checks.push('legacy reader warning, required qualifier, unchanged blank text and safe note');
   run.checks.push('practice pages, edit invalidation, blank share, reset, responsive layout');
-  return shared;
+  return {file:shared,update,id:run.id};
 }
 async function receiver(page,run,source) {
   // First change the checklist so that a failed import cannot look like success.
@@ -197,7 +239,12 @@ async function receiver(page,run,source) {
   await page.click('#apply');
   assert.equal(await page.locator('.row').count(),1);
   await readList(page,source.file);
+  await page.locator('#review').waitFor();
+  assert.match(await page.innerText('#reviewLoss'),/尚未下载/);
+  await page.click('#acceptList');
   await page.locator('#origin').getByText('已导入').waitFor();
+  await page.locator('#codeLine').waitFor();
+  assert.equal(await page.innerText('#listCode'),codeFor(example));
   assert.equal(await page.locator('.row').count(),4);
   await page.fill('#name','测试组');
   for (const [index,id] of [[3,3],[1,2],[0,1]]) await choose(page,index,id);
@@ -209,7 +256,7 @@ async function receiver(page,run,source) {
   await capture(page,run.id+'-received');
   report.transfers.push({from:source.id,to:run.id,textBytes:fs.statSync(source.file).size});
   await page.click('#save');
-  const copy = await getDownload(page,page.locator('#downloadList'),run.id+'/reshared','交齐了-空白清单.txt');
+  const copy = await getDownload(page,page.locator('#downloadList'),run.id+'/reshared',sharedName(example));
   assert.equal(fs.readFileSync(copy,'utf8'),example);
   await page.getByRole('button',{name:'移除在读证明',exact:true}).click();
   await gone(page);
@@ -246,10 +293,63 @@ async function receiver(page,run,source) {
   assert.equal(await page.locator('.selected').count(),4,'Cancelling must retain selections');
   run.checks.push('import from separate browser, reverse selection, actual 2+2 and 4+3 page downloads, reuse, manual names, stale results');
 }
+async function revisionCheck(page,run,source) {
+  await generate(page,2);
+  await readList(page,inputs.get('wrongRevision'));
+  await page.locator('#listError').getByText(/第 4 行/).waitFor();
+  await page.fill('#name','合成新版');
+  await gone(page);
+  assert(await page.isDisabled('#go') && await page.isDisabled('#save'));
+  assert.match(await page.innerText('#listError'),/第 4 行/);
+  await accessibility(page,run,'failed import');
+  await readList(page,source.update);
+  await page.locator('#review').waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('#review').waitFor({state:'hidden'});
+  assert(await page.isDisabled('#go'));
+  assert.equal(await page.locator('.selected').count(),4);
+  await readList(page,source.update);
+  await page.locator('#reviewCodes').getByText(codeFor(revised),{exact:false}).waitFor();
+  assert((await page.innerText('#reviewCodes')).includes(codeFor(example)));
+  assert.match(await page.innerText('#reviewSummary'),/新增必交.*安全承诺.*改为必交.*获奖证书.*顺序调整/);
+  await widthCheck(page,320);
+  await accessibility(page,run,'replacement dialog');
+  await page.click('#acceptList');
+  await page.locator('#codeLine').waitFor();
+  assert.equal(await page.innerText('#listCode'),codeFor(revised));
+  assert.equal(await page.inputValue('#name'),'');
+  assert.equal(await page.locator('.selected,.download').count(),0);
+  assert.equal(await page.innerText('#progress'),'必交 0 / 5');
+  assert.equal(await page.locator('.badge.changed').count(),2);
+  await widthCheck(page,320);
+  await widthCheck(page,1365);
+  await accessibility(page,run,'revised checklist');
+  await capture(page,run.id+'-revised');
+  await page.fill('#name','补件组');
+  for (const [row,id] of [[4,3],[3,5],[2,4],[1,1],[0,'multi']]) {
+    assert(await page.isDisabled('#go'));
+    await choose(page,row,id);
+  }
+  await generate(page,2);
+  await collect(page,run.id+'/revision',['补件组-报名材料.pdf','补件组-资格复核.pdf'],[[31,32,1,4,5],[31,32,3]]);
+  assert.match(await page.innerText('#message'),/旧成品/);
+  await readList(page,source.update);
+  await page.locator('#review').waitFor();
+  assert.match(await page.innerText('#reviewTitle'),/相同/);
+  await gone(page);
+  await page.click('#acceptList');
+  assert.equal(await page.locator('.selected').count(),0);
+  await page.reload();
+  await page.locator('#workspace').waitFor();
+  run.checks.push('failed revision persists, cancel and retry, independent checklist codes, new proof, changed order, 5+3 pages, identical reimport');
+}
+
 async function negative(page,run) {
   await page.click('#reset');
   await readList(page,inputs.get('invalidList'));
-  await page.locator('#alert').getByText(/UTF-8/).waitFor();
+  await page.locator('#listError').getByText(/UTF-8/).waitFor();
+  assert(await page.isDisabled('#save'));
+  await page.click('#keepList');
   assert.equal(await page.locator('.row').count(),4);
   await page.fill('#name','退回测试');
   await choose(page,3,3);
@@ -268,6 +368,13 @@ async function negative(page,run) {
     await gone(page);
   }
   await pick(page,page.locator('#message .fix'),inputs.get(1));
+  await choose(page,2,'blank');
+  await page.fill('#name','改名测试');
+  assert(await page.isDisabled('#go'));
+  await widthCheck(page,320);
+  await page.getByRole('button',{name:'跳过获奖证书',exact:true}).click();
+  assert(await page.isEnabled('#go'));
+  await widthCheck(page,1365);
   await choose(page,2,4);
   await generate(page,2);
   await choose(page,2,'blank');
@@ -294,6 +401,31 @@ async function negative(page,run) {
   assert(await page.locator('#go').isDisabled());
   run.checks.push('bad encoding, extension, empty, oversized, corrupt, form, signature, duplicate, practice re-import, drops, replacement and recovery');
 }
+async function differentLabels(page,run) {
+  await page.click('#reset');
+  await page.click('#edit');
+  await page.fill('#text','[资格材料]\n作品原件\n[匿名评审]\n作品匿名版');
+  await page.click('#apply');
+  await page.fill('#name','练习组');
+  await choose(page,0,1);
+  await row(page,1).locator('input').setInputFiles({
+    name:'改名后.pdf',mimeType:'application/pdf',buffer:fs.readFileSync(inputs.get(1))
+  });
+  await page.click('#go');
+  await page.locator('#message').getByText(/内容相同/).waitFor();
+  await gone(page);
+  await page.getByRole('button',{name:'返回检查选件'}).click();
+  assert(await row(page,1).locator('.pick').evaluate(el=>el===document.activeElement));
+  await page.click('#go');
+  await page.getByRole('button',{name:'确认共用，显示下载'}).click();
+  assert.equal(await page.locator('a.download').count(),2);
+  await choose(page,1,2);
+  await gone(page);
+  await generate(page,2);
+  assert(!/内容相同/.test(await page.innerText('#message')));
+  run.checks.push('copy with different label blocked until review, replacement, deliberate reuse');
+}
+
 async function history(page,run) {
   await page.click('#schools');
   await gone(page);
@@ -374,6 +506,29 @@ async function cancelAndRetry(page,run) {
   run.checks.push('cancel a 40-item batch, retry and check all eight results');
 }
 
+async function longRevision(page,run) {
+  const makeLong = char=>'[清单]\n'+Array.from({length:40},(_,i)=>char.repeat(48)+String(i).padStart(2,'0')).join('\n');
+  await page.click('#edit');
+  await page.fill('#text',makeLong('甲'));
+  await page.click('#apply');
+  await page.fill('#name','虚构前缀');
+  await page.click('#edit');
+  await page.fill('#text',makeLong('乙'));
+  await page.click('#apply');
+  await page.locator('#review').waitFor();
+  await widthCheck(page,320);
+  assert((await page.innerText('#reviewSummary')).length < 100);
+  assert((await page.innerText('#reviewRows')).includes('乙'.repeat(48)+'39'));
+  assert(await page.locator('#review').evaluate(el=>el.scrollWidth<=el.clientWidth));
+  await page.click('#acceptList');
+  await widthCheck(page,320);
+  assert.equal(await page.innerText('#progress'),'必交 0 / 40');
+  assert(await page.locator('#changeDetail').evaluate(el=>!el.open));
+  await page.click('#changeDetail summary');
+  await widthCheck(page,320);
+  run.checks.push('40 maximum-length replacements, 320px summary and details');
+}
+
 async function start(engine,format,entry,from) {
   const channel = ['chrome','msedge'].includes(engine);
   assert(channel || ['chromium','firefox','webkit'].includes(engine),'Unknown browser');
@@ -421,16 +576,19 @@ async function start(engine,format,entry,from) {
     await page.goto(pathToFileURL(entry).href);
     await page.locator('#workspace').waitFor();
     const shared = await organizer(page,run);
-    await receiver(page,run,from || {file:shared,id:run.id});
+    await receiver(page,run,from || shared);
+    await revisionCheck(page,run,from || shared);
     await negative(page,run);
+    await differentLabels(page,run);
     await history(page,run);
     await narrow(page,run);
     await cancelAndRetry(page,run);
+    await longRevision(page,run);
     assert.equal(run.externalRequests,0);
     assert.deepEqual(run.errors,[]);
     run.passed = true;
     console.log('PASS',run.id);
-    return {file:shared,id:run.id};
+    return shared;
   } catch (e) {
     run.passed = false;
     console.error('FAIL',run.id,run.errors,run.origins);

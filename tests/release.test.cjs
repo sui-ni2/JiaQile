@@ -9,7 +9,7 @@ const { build, standalone } = require('../tools/release.cjs');
 const { version } = require('../package.json');
 
 const js = ['vendor/pdf-lib.js', 'rules.js', 'core.js', 'pdf.js', 'app.js'];
-const allowed = ['index.html', 'style.css', ...js, 'examples/competition.txt',
+const allowed = ['index.html', 'style.css', ...js, 'examples/competition.txt','examples/competition-revised.txt',
   'QUICKSTART.txt', 'LICENSE', 'vendor/THIRD-PARTY-NOTICES.txt'];
 const read = name => fs.readFileSync(path.resolve(__dirname, '..', name), 'utf8')
   .replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
@@ -40,6 +40,12 @@ test('发行包两次构建逐字节一致，校验清单只列两个交付文�
   for (const [name, bytes] of build()) assert(bytes.equals(outputs.get(name)), name);
   assert.equal(outputs.get('SHA256SUMS.txt').toString(),
     [single, archive].map(name => digest(outputs.get(name)) + '  ' + name + '\n').join(''));
+});
+
+test('页面和试用者可核对的版本号匹配本次构建，避免沿用旧版本',()=>{
+  const label='<span id="appVersion">交齐了 '+version+'</span>';
+  assert(read('index.html').includes(label));
+  assert(outputs.get(single).toString('utf8').includes(label));
 });
 
 test('ZIP 目录、条目、CRC32 和内容逐项对应离线白名单', () => {

@@ -4,6 +4,7 @@
 
 - 工具在你打开的页面里读取选中的材料，生成的下载链接指向浏览器内存中的 Blob。应用代码不上传文件，不接收远程清单，不使用遥测、账号、服务器、外部字体或浏览器持久存储。点击历史样本的学校链接会在新标签页打开校方网站。
 - 分享时只把组名、材料名和选填标记序列化为 UTF-8 文本。输入到这些位置的个人信息同样会被导出。请在预览页逐行检查。不要发整份申请、浏览器截图、真实文件名或路径给维护者。
+- 清单码在本机从规范化的空白清单生成。码会出现在页面、转发说明和清单下载名中。它可以关联相同要求，不能用来认证来源、隐藏敏感标签、判断新旧或确认 PDF 内容。点击「复制说明」只写入展示的步骤、版本提醒、仓库网址、份数和可用清单码，剪贴板可能同步。项目地址只是文字，程序不向该地址发送数据。
 - 改动输入会撤销页面里的旧下载链接。清空材料保留清单，已下载文件和原件仍存在。浏览器、操作系统、扩展、备份程序或同步盘可能留下记录。页面无法承诺彻底擦除内存或磁盘数据。敏感材料请在可信设备和位置处理。
 
 ## 文件边界
@@ -13,6 +14,8 @@
 仅处理来源可信的普通 PDF。工具会拒绝识别出的签名标记、加密、交互域、附件及部分动作。它不是恶意文档检测器，也不能验签、脱敏、核实资格或证明材料内容正确。没有识别出问题不代表文件安全或有效。
 
 重组可能保留批注、链接、页内元数据或隐藏内容，也可能损坏书签、跳转和无障碍信息。请保留原件，逐页复核。签章、匿名与正式提交要求以接收方为准。不要把源文件和匿名版本设成相同标签。
+
+不同标签下的文件逐字节相同时，跨组下载须先确认共用。同一个标签的正常共用不会提示。此检查无法识别重存后仍显示身份的副本，也不能验证匿名。选填件添加失败时请重选或明确跳过。新清单导入失败时请先核对要求，勿用原清单提交新版。
 
 本版本会为自身练习成品写入识别标记，拒绝再次作为输入。试用包的模拟原件有独立标记，不能与其他选件混用。重存、转印或外部生成的文件不保证能识别，请人工核对。容量与页数限制不能覆盖所有内存或性能问题。
 
@@ -31,6 +34,10 @@ The separate trial checks two synthetic results locally. Only exact expected nam
 JiaQile processes the selected input files on your device and creates temporary browser download URLs. The app does not send files, automatically load remote lists, or use telemetry, accounts, external fonts or persistent browser storage. Following a historical source link opens a university website.
 
 The exported UTF-8 checklist includes group and item labels and optional markers. It can contain personal details you type into those labels. Check the preview before sharing. Reset keeps the checklist. Original files, downloads, system history, extensions, backups and synced directories are outside the app's control. Revoking a URL does not securely erase data.
+
+The locally derived code may link identical checklists. It appears on screen, in the suggested text filename and in the optional organizer note. It provides no confidentiality, origin verification, recency or PDF validation. Clicking 复制说明 writes only the displayed steps, version guidance, repository URL, output count and available code to a clipboard that may sync. No link is opened or contacted by the app.
+
+Byte-identical files under different labels require review across outputs. Expected reuse of a shared label is unaffected. A re-saved document may still expose identity without triggering this check. Review anonymous files manually. Retry failed imports and missing optional inputs before relying on a result.
 
 Use trusted, ordinary PDFs. Input checks reject recognized encryption, signature markers, interactive forms, attachments and certain actions. This is no guarantee of safety or validity. The app cannot redact, verify signatures or inspect eligibility. Hidden content, annotations, links or page metadata may survive. Navigation and accessibility information can change. Keep originals and check every output. Re-saving practice documents can remove the marker used to recognize them.
 

@@ -124,6 +124,37 @@ test('同一输出中拒绝重复的键、文件和改名副本', async () => {
   }
 });
 
+test('跨组同内容但标签不同需复核，共用标签不重复提示，结果不嵌入提示内容', async () => {
+  const data = await sample([310,311]);
+  let reads=0;
+  const original=file('源件.pdf',data,()=>reads++);
+  const copy=file('另一版.pdf',data.slice(),()=>reads++);
+  const plan = [
+    {name:'资格.pdf',keys:['原件']},
+    {name:'审核.pdf',keys:['匿名件']},
+    {name:'留存.pdf',keys:['原件']}
+  ];
+  const inputs=new Map([['原件',original],['匿名件',copy]]);
+  const results=await assemble(plan,inputs);
+  assert.equal(reads,2);
+  assert.deepEqual(results.flatMap(row=>row.sameInputs),[['原件','匿名件']]);
+  assert.ok(results.every(r=>Buffer.from(r.bytes).equals(results[0].bytes)));
+  const shared=await assemble([plan[0],plan[2]],inputs);
+  assert.deepEqual(shared.flatMap(row=>row.sameInputs),[]);
+  assert.equal(reads,3);
+  inputs.set('匿名件',original);
+  assert.deepEqual((await assemble(plan,inputs)).flatMap(row=>row.sameInputs),[['原件','匿名件']]);
+  assert.equal(reads,4);
+});
+
+test('跨组同名同大小但内容不同不预警，只按实际选择的字节比较',async()=>{
+  const a=await sample([200],undefined,false), b=await sample([201],undefined,false);
+  assert.equal(a.length,b.length);
+  const results=await assemble([{name:'甲.pdf',keys:['a']},{name:'乙.pdf',keys:['b']}],
+    new Map([['a',file('材料.pdf',a)],['b',file('材料.pdf',b)]]));
+  assert.deepEqual(results.flatMap(row=>row.sameInputs),[]);
+});
+
 test('同名、同大小的两份扫描件内容不同时均保留', async () => {
   const first = await sample([100], undefined, false);
   const second = await sample([101], undefined, false);

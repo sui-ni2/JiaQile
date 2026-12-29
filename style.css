@@ -62,6 +62,26 @@ button.demo .icon{width:20px;height:20px}
 .badge{font-size:12px;line-height:1.6;font-weight:550;background:#f1f4f2;color:#4c635a;border-radius:5px;padding:2px 7px;display:inline-block}
 .optional{background:#f2f2f6;color:#555b69}
 .shared{background:#e1f5ec;color:#075b4c}
+.changed{background:#fff2d5;color:var(--warm)}
+#codeLine{font-size:13px;margin-top:12px;overflow-wrap:anywhere}
+#listCode{font-family:ui-monospace,Consolas,monospace;color:var(--accent);letter-spacing:.035em}
+#changes{margin:0 26px 16px;padding:14px 16px;background:var(--soft);border-radius:10px;overflow-wrap:anywhere;color:var(--accent)}
+#changes p,#changes details{margin-top:6px}
+#changeSummary,#reviewSummary{color:var(--ink);font-weight:600}
+#changeRows,#reviewRows{padding-left:21px;font-size:14px;color:var(--ink);line-height:1.65}
+#changeRows li,#reviewRows li{margin-top:5px}
+#review{overflow-wrap:anywhere}
+#reviewRows{max-height:38vh;overflow:auto}
+#reviewRows:empty{display:none}
+#reviewCodes{font-variant-numeric:tabular-nums}
+#review .notice{padding:10px 12px;margin:14px 0 0}
+#review .line{justify-content:flex-end}
+#handoff{user-select:all;background:var(--soft);color:var(--accent);border-radius:8px;padding:12px;overflow-wrap:anywhere}
+#copyStatus{font-size:13px}
+#importFailure .line{margin-top:12px}
+#importFailure p{margin:0}
+#save:disabled,#edit:disabled{opacity:.55}
+.file:has(.skip){flex-wrap:wrap;justify-content:flex-end}
 #list{padding:0 26px}
 .row{border-top:1px solid #e2eae6;min-height:88px;padding:17px 0;gap:12px;justify-content:space-between;overflow-wrap:anywhere}
 .row.dragging{background:var(--soft);outline:2px dashed #70a793;outline-offset:-2px}
@@ -197,6 +217,8 @@ pre{font-family:inherit;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhe
   .remove{padding-inline:7px}
   #listTip{padding:13px 16px 16px}
   #sampleNote{margin-inline:16px}
+  #changes{margin-inline:16px;padding:12px 14px}
+  #changes p,#changes summary,#changeRows{font-size:13px}
   .line{gap:8px}
   h2{font-size:18px}
   #progress,#outputCount{font-size:13px}

@@ -35,6 +35,16 @@
 - [桂电信息与通信学院 2027 级原通知](https://www.guet.edu.cn/dept2/2026/0924/c948a160260/page.htm)于 2026 年 10 月截止。顺序包含学生证在身份证前，直博增加推荐书，签章、申请表份数和纸质原件仍须人工核对。示例对加号、邮件主题和扩展名的处理只是练习解释。
 - 两校仅共用身份证和学生证。各项各用一页合成件、略过选填和条件项会得到 9、1、6 页，这是测试预期。学校并未据此规定实际总页数。
 
+## 补件与版本误选 · 2026-12-29
+
+[华东师大 2026 年 7 月 3 日发布的补充通知](https://youth.ecnu.edu.cn/bb/b8/c52355a768952/page.htm)更改了提交渠道，要求重新递交作品，并区分脱敏版与非脱敏版。这个场景涉及压缩包和多种格式，交齐了只处理其中可独立整理的普通 PDF。它能说明版本核对有实际用途，不能证明主办方使用本项目。
+
+在 rc.1 的虚构报名流程中，更新失败后改名可以生成按旧要求组装的文件。另一个可复现问题是原件被改名后放到不同标签、不同输出，不会触发同一输出内的重复件检查。rc.2 针对这两条路径增加了暂停与人工核对。保留同名项只选一次的行为，避免自动沿用可能过期的选件。实际节省几次答疑、是否减少补交，仍要看自愿提供的使用记录。
+
+The linked 2026 notice distinguishes revised submissions and anonymized variants. It illustrates a workflow, without implying adoption or support for whole submission packages. The revised checklist and duplicate checks address synthetic reproductions. Any reduction in human effort remains unmeasured.
+
+同日复核 [HugPDF Ready](https://gethugpdf.com/ready/) 的公开说明，其中列出可重复使用的模板、本地按要求生成多份文件和大小检查。[LocalKit 的操作指南](https://kiv9.com/zh/guides/daily/2026-12-12-pm-pdf-merge-split/)也展示了按清单在浏览器中整理 PDF。仅靠本地合并或模板很难说明选择本项目的理由。下一步优先验证组织者修改一份文本、参与者看懂变更并独立交对的完整过程。没有实测这些工具的所有功能，也不主张本项目独有某项能力。
+
 ## 什么证据会改变方向
 
 若两组都节省个人重排时间，却没有组织者愿意再发清单，优先服务一个人处理多份申请的流程。若制表和答疑抵消节省，先根据实际错误改写制表流程。若出现匿名件与实名件混用、错误顺序或丢页，先暂停扩散并补回归。若现有工具以同等隐私约束、更少操作解决相同任务，保留清单格式与测试样例，重新评估是否值得维护独立界面。执行标准见[试用方案](PILOT.md)。

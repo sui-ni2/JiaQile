@@ -74,7 +74,14 @@ def verify(base: Path) -> None:
     references.update(zip(ids, pixels))
 
     total = matched = samples = 0
-    require(len(report["documents"]) == 11 * len(report["runs"]), "Incomplete browser result")
+    expected_downloads = 11 if report["version"] == "0.2.0-rc.1" else 13
+    for run in report["runs"]:
+        documents = [d for d in report["documents"] if d["folder"].startswith(run["id"] + "/")]
+        require(run.get("passed") and len(documents) == expected_downloads, "Incomplete browser result")
+        if expected_downloads == 13:
+            updated = [d for d in documents if d["folder"] == run["id"] + "/revision"]
+            require([d["expectedIds"] for d in updated] == [[31, 32, 1, 4, 5], [31, 32, 3]], "Revision missing")
+    require(len(report["documents"]) == expected_downloads * len(report["runs"]), "Incomplete run list")
     for record in report["documents"]:
         data = load(record["folder"] + "/" + record["name"])
         require(len(data) == record["bytes"] and sha(data) == record["sha256"], "File changed")

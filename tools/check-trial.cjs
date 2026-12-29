@@ -88,8 +88,21 @@ async function widths(page) {
 async function generate(page,run,round) {
   const extra = round==='update';
   await pick(page,page.locator('#read'),extra ? '补件/社团清单-新版.txt' : '练习/社团清单.txt');
+  if (extra) {
+    await page.locator('#review').waitFor();
+    assert.match(await page.innerText('#reviewSummary'),/改为必交.*获奖证明/);
+    assert.equal(await page.locator('.download').count(),0);
+    await capture(page,run,'review');
+    await page.click('#acceptList');
+    assert.match(await page.innerText('#changeSummary'),/改为必交.*获奖证明/);
+    assert.equal(await page.inputValue('#name'),'');
+  }
   await page.locator('#origin').getByText('已导入').waitFor();
   await page.locator('#progress').getByText(extra ? '必交 0 / 4' : '必交 0 / 3').waitFor();
+  await page.locator('#codeLine').waitFor();
+  const code = await page.innerText('#listCode');
+  if (extra) assert.notEqual(code,run.firstCode);
+  run[round+'Code'] = code;
   assert.equal(await page.locator('.selected,.download').count(),0,'Stale selections or links');
   await page.fill('#name','青禾队');
   const inputs = ['练习/A-72-报名表.pdf','练习/A-13-培训记录.pdf','补件/A-48-获奖证明.pdf','练习/A-26-活动说明.pdf'];

@@ -2,6 +2,16 @@
 
 各版本的文件与发布时间见 [GitHub Releases](https://github.com/sui-ni2/JiaQile/releases)。
 
+## 0.2.0-rc.2 · 补件核对 / Revision checks
+
+- 修复清单导入失败后改名仍能按旧要求生成的问题。暂停生成和分享，重试或明确恢复后继续。首次选填件失败须重选或明确跳过。拒绝有空白间隔的重复 PDF 后缀。
+- 预览新增必交、选填转必交、分组和顺序变化。保留原有纯文本格式，清单码可用于对照通知。同内容重导也能选择换批。另附可改写的[补件清单](examples/competition-revised.txt)。
+- 可手动复制不含选件、标签或本机名称的转发说明。不同标签下的改名副本需在下载前确认共用。仍需人工核实匿名、来源和适用批次。
+- 必交材料名可以带有「【盖章】」一类尾注。遇到 rc.1 无法读取的清单，在分享预览和清单文件名里提示版本要求，保留原文。
+- Failed imports now pause generation and sharing. Failed optional selections need a retry or explicit skip. Duplicate PDF extensions separated by whitespace are rejected.
+- Review new requirements and relative order changes before replacing work. Compare checklist codes with the organizer's notice, including across sessions. A revised example and a separate, optional handoff note preserve the text format. Byte-identical files under different labels prompt a review. Always check anonymity, source and batch manually.
+- Required items may end with qualifiers such as 【盖章】. Sharing flags the rc.1 incompatibility in the dialog and the suggested filename without rewriting any labels.
+
 ## [0.2.0-rc.1](https://github.com/sui-ni2/JiaQile/releases/tag/v0.2.0-rc.1) · 预发布版 / Prerelease
 
 ### 用户可见变化

@@ -57,6 +57,13 @@
       <label class="tick"><input id="exception" autocomplete="off" type="checkbox">西财有特殊情况，需附书面说明</label>
       <label class="tick"><input id="phd" autocomplete="off" type="checkbox">桂电申请直博，需附两份专家推荐书</label>
     </div>
+    <div class="notice" id="importFailure" hidden>
+      <p id="listError" role="alert" tabindex="-1"></p>
+      <div class="line">
+        <button id="retryList" class="primary">重新打开清单</button>
+        <button id="keepList">继续使用原清单</button>
+      </div>
+    </div>
     <p id="alert" role="alert" tabindex="-1"></p>
     <div class="shell">
       <section class="card" id="inputs" aria-labelledby="listTitle">
@@ -68,6 +75,7 @@
             <button id="edit"><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg>编辑清单</button>
             <button id="save" class="quiet"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>分享空白清单</button>
           </div>
+          <p id="codeLine" hidden>清单码 <b id="listCode"></b> · 对照最新通知</p>
           <div id="editor" hidden>
             <label for="text">每个 [组名] 生成一份 PDF。每行写一项，可选项末尾加 ?</label>
             <textarea id="text" rows="8" spellcheck="false" autocomplete="off" aria-describedby="editHelp editError"></textarea>
@@ -79,6 +87,15 @@
               <button id="example" class="quiet">填入参赛示例</button>
             </div>
           </div>
+        </div>
+        <div id="changes" hidden tabindex="-1">
+          <strong id="changeTitle"></strong>
+          <p id="changeSummary"></p>
+          <details id="changeDetail">
+            <summary>查看各组变化</summary>
+            <ul id="changeRows"></ul>
+          </details>
+          <p id="changeTip"></p>
         </div>
         <div id="sampleNote" class="notice" hidden>当前使用模拟材料（SAMPLE），请勿提交。正式使用前请清空材料或替换全部模拟件。</div>
         <div id="list"></div>
@@ -108,15 +125,33 @@
         <div class="privacy"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><div><strong>文件只在本机处理</strong><p>无需登录，不上传、不代交。关闭页面后请重新选件。</p></div></div>
       </aside>
     </div>
-    <footer><span>单件 ≤ 30 MiB，每批 ≤ 80 MiB、300 页，重复使用按次数计。</span><span>请保留原件，下载后逐页检查。</span></footer>
+    <footer><span>单件 ≤ 30 MiB，每批 ≤ 80 MiB、300 页，重复使用按次数计。</span><span>请保留原件，下载后逐页检查。</span><span id="appVersion">交齐了 0.2.0-rc.2</span></footer>
   </div>
 </main>
+<dialog id="review" aria-labelledby="reviewTitle" aria-describedby="reviewSummary reviewLoss">
+  <h2 id="reviewTitle"></h2>
+  <p id="reviewCodes"></p>
+  <p id="reviewSummary"></p>
+  <ul id="reviewRows" tabindex="0" aria-label="各组变化"></ul>
+  <p id="reviewLoss" class="notice"></p>
+  <div class="line">
+    <button id="cancelList" autofocus>返回</button>
+    <button id="acceptList" class="primary">应用并重选</button>
+  </div>
+</dialog>
 <dialog id="share" aria-labelledby="shareTitle">
   <h2 id="shareTitle">分享空白清单</h2>
   <p>将下载下面的纯文本。请去掉其中的姓名、编号和私人信息。前缀、单独设置的文件名和材料不会自动加入。</p>
   <pre id="shareText"></pre>
-  <p>只把 .txt 发给同伴。他们打开交齐了，点「打开清单」即可使用。</p>
-  <div class="line"><button id="downloadList" class="primary">下载清单 .txt</button><button id="closeShare">返回</button></div>
+  <p class="notice" id="legacyWarning" hidden>这份清单有以【…】或［…］结尾的必交项，rc.1 无法导入。请提醒同伴使用 rc.2 或更新版。若仍需兼容旧版，可在所有组统一改用圆括号，再检查同名共用关系。</p>
+  <p>只发空白 .txt。可将下方说明一起转发，另附适用批次和最新通知。</p>
+  <p id="handoff"></p>
+  <div class="line">
+    <button id="downloadList" class="primary">下载清单 .txt</button>
+    <button id="copyHandoff">复制说明</button>
+    <button id="closeShare">返回</button>
+  </div>
+  <p id="copyStatus" role="status">只复制上方说明。系统剪贴板可能同步。</p>
 </dialog>
 <dialog id="guide" aria-labelledby="guideTitle">
   <h2 id="guideTitle">使用帮助</h2>
@@ -126,6 +161,8 @@
   <p>打开 UTF-8 的 .txt 或在「编辑清单」粘贴文字并应用。选件顺序不限，按清单排序。填前缀或逐份命名，生成后分别下载并对照原通知逐页核对。重复下载时浏览器可能加上 (1)，请核对最终文件名。</p>
   <h3>给大家制作一份</h3>
   <p>编辑示例，按所需顺序列材料。最多 8 组、共 40 项，每组至少一项必交。完全同名项会自动复用。点「分享空白清单」预览后下载，只转发 .txt。</p>
+  <h3>收到补件通知</h3>
+  <p>在原页面打开修订清单，可查看变更。换页后请用清单码对照最新通知，未显示时逐行核对。码只反映清单文字，不能判断新旧、真伪或文件内容。请分开保存两轮同名成品。导入失败时先重新打开正确的 .txt。</p>
   <h3>隐私和文件限制</h3>
   <p>只选来源可信的普通 PDF。加密、数字签名、交互表单或附件等可能被拒绝，不能用它验真、脱敏或保留电子签章。批注、链接、隐藏内容可能保留或改变。请保留原件，人工核对匿名版和原件。</p>
   <p>不自动保存或上传。清空会移除选件、前缀和生成链接，保留清单、原件与已下载的文件。浏览器和系统仍可能保留历史。历史样本中的学校链接只在你点击时访问。</p>

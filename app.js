@@ -32,6 +32,9 @@
   let draft = JQL.example;
   let rules = [JQL.custom(draft)];
   let plans = [], revision = 0, pendingList = '';
+  let listFailure = '', proposed = null, lastChange = null;
+  let currentCode = '', hasChecklist = false, edited = false, origin = '参赛示例';
+  let shareRound = 0;
   let activeBuild = null;
   const info = () => ({
     name: historyMode ? '模拟同学' : $('name').value.trim(),
@@ -42,6 +45,8 @@
   const size = n => n < 1024 ? n + ' B' :
     n < 1048576 ? (n / 1024).toFixed(1) + ' KiB' : (n / 1048576).toFixed(2) + ' MiB';
   const hasLocal = () => [...files.values()].some(f => !samples.has(f));
+  const hasNames = () => manualNames.size > 0 || !!($('name').value.trim() &&
+    (!simulation || $('name').value !== '模拟同学'));
   function announce(message) {
     $('alert').textContent = message;
     if (message) $('alert').focus();
@@ -135,6 +140,10 @@
       hint.textContent = '请先应用清单或取消编辑。';
       return;
     }
+    if (!historyMode && listFailure) {
+      hint.textContent = '清单未导入。请重新打开，或明确选择继续使用原清单。';
+      return;
+    }
     const hasName = individual || !!data.name;
     if (!hasName) data.name = '前缀';
     try {
@@ -150,7 +159,7 @@
       return;
     }
     if (failedChanges.size) {
-      hint.textContent = '有材料未能更换，请重新选择或明确移除后再生成。';
+      hint.textContent = '有材料未能添加或更换，请重选、移除或明确跳过可选项。';
       return;
     }
     const bytes = plans.reduce((sum,p) => sum + p.keys.reduce((n,k) => n + files.get(k).size,0),0);
@@ -173,7 +182,7 @@
     if (incoming.length !== 1 || !/\.pdf$/i.test(file.name) ||
         !file.size || file.size > 30 * 1024 * 1024) {
       const existing = files.has(item.key);
-      if (existing) failedChanges.add(item.key);
+      if (existing || item.optional) failedChanges.add(item.key);
       render();
       announce('「' + item.label + '」' + (existing ? '未能更换，保留原选择。' : '未添加。') +
         '每项请选择一个非空、不超过 30 MiB 的 PDF。');
@@ -200,6 +209,10 @@
       const details = make('div','','label');
       details.append(make('strong',item.label));
       if (item.optional) details.append(make('span','可选','badge optional'));
+      if (!historyMode && lastChange) {
+        if (lastChange.addedRequired.includes(item.label)) details.append(make('span','新增必交','badge changed'));
+        if (lastChange.promoted.includes(item.label)) details.append(make('span','改为必交','badge changed'));
+      }
       if (historyMode) {
         const owner = item.owners.length > 1 ? '两校共用' : {swufe:'西财',guet:'桂电'}[item.owners[0]];
         details.append(make('span',owner,'badge'));
@@ -222,8 +235,10 @@
       if (!selected) button.append(icon('plus'));
       button.append(make('span',selected ? '更换' : '选择 PDF'));
       button.setAttribute('aria-label',item.label + (selected ? ' · 更换 PDF' : ' · 选择 PDF'));
-      button.onclick = () => input.click();
-      input.onchange = () => choose(item,input.files);
+      // A picker can return after a different list has reused the same key.
+      const current = () => controls.get(item.key) === button && !$('inputs').inert && !editing && !proposed;
+      button.onclick = () => { if (current()) input.click(); };
+      input.onchange = () => { if (current()) choose(item,input.files); };
       controls.set(item.key,button);
       fileBox.append(input,button);
       if (selected) {
@@ -235,18 +250,33 @@
         remove.title = '移除';
         remove.append(icon('x'));
         remove.setAttribute('aria-label','移除' + item.label);
-        remove.onclick = () => { files.delete(item.key); failedChanges.delete(item.key); render(item.key); };
+        remove.onclick = () => {
+          if (!current()) return;
+          files.delete(item.key);
+          failedChanges.delete(item.key);
+          render(item.key);
+        };
         fileBox.append(remove);
+      } else if (failedChanges.has(item.key)) {
+        details.append(make('p','未添加，请重选或明确跳过。','error'));
+        const skip = make('button','跳过','skip');
+        skip.setAttribute('aria-label','跳过'+item.label);
+        skip.onclick = () => {
+          if (!current()) return;
+          failedChanges.delete(item.key);
+          render(item.key);
+        };
+        fileBox.append(skip);
       }
       row.ondragover = event => {
         event.preventDefault();
-        if (!editing) row.classList.add('dragging');
+        if (current()) row.classList.add('dragging');
       };
       row.ondragleave = () => row.classList.remove('dragging');
       row.ondrop = event => {
         event.preventDefault();
         row.classList.remove('dragging');
-        choose(item,event.dataTransfer.files);
+        if (current()) choose(item,event.dataTransfer.files);
       };
       row.append(desc,fileBox);
       list.append(row);
@@ -275,7 +305,11 @@
       input.autocomplete = 'off';
       input.spellcheck = false;
       input.value = manualNames.get(index) ?? (prefix ? prefix + '-' + title : title);
-      input.oninput = () => { manualNames.set(index,input.value); update(); };
+      input.oninput = () => {
+        if (nameInputs[index] !== input || $('naming').inert || proposed) return;
+        manualNames.set(index,input.value);
+        update();
+      };
       const label = make('label','第 ' + (index + 1) + ' 份 · ' + title + '（自动加 .pdf）');
       label.htmlFor = input.id;
       nameInputs.push(input);
@@ -293,6 +327,7 @@
   }
   function editMode(open) {
     editing = open;
+    edited = false;
     $('editor').hidden = !open;
     $('actions').hidden = open;
     $('editError').textContent = '';
@@ -303,8 +338,8 @@
   }
   function confirmDiscard() {
     const changed = editing && $('text').value !== draft;
-    if (!changed && !hasLocal()) return true;
-    const what = [changed && '未应用的清单文字',hasLocal() && '已选的材料'].filter(Boolean).join('和');
+    const what = [changed && '未应用的清单文字',hasLocal() && '已选的材料',hasNames() && '命名'].filter(Boolean).join('和');
+    if (!what) return true;
     return confirm('将清除' + what + '，不会删除原件。继续吗？');
   }
   function switchMode(hist) {
@@ -320,34 +355,127 @@
     $('custom').setAttribute('aria-pressed',String(!hist));
     $('schools').setAttribute('aria-pressed',String(hist));
     rules = hist ? JQL_RULES : [JQL.custom(draft)];
+    showListState();
     render();
   }
 
+  function changeSummary(diff) {
+    const brief = names => {
+      const text = names.join('、');
+      if (text.length <= 36 && names.length <= 3) return text;
+      return names.length+' 项（见详情）';
+    };
+    return [
+      diff.addedRequired.length && '新增必交 '+brief(diff.addedRequired),
+      diff.promoted.length && '改为必交 '+brief(diff.promoted),
+      diff.reordered.length && '顺序调整 '+brief(diff.reordered),
+      diff.removed.length && '这份清单未列出 '+brief(diff.removed)
+    ].filter(Boolean).join(' · ') || '请核对各组的材料和选填要求。';
+  }
+  function showListState() {
+    const failed = !historyMode && !!listFailure;
+    $('origin').textContent = failed ? '原清单' : origin;
+    $('importFailure').hidden = !failed;
+    $('listError').textContent = failed ? listFailure : '';
+    $('save').disabled = $('edit').disabled = failed;
+    $('fill').disabled = failed || editing;
+    $('codeLine').hidden = historyMode || editing || !hasChecklist || !currentCode;
+    $('changes').hidden = historyMode || editing || failed || !lastChange;
+  }
+  function refreshCode() {
+    const text = draft;
+    currentCode = '';
+    $('listCode').textContent = '';
+    $('codeLine').hidden = true;
+    $('copyHandoff').disabled = $('downloadList').disabled = true;
+    JQL.listCode(rules[0]).then(code=>{
+      if (draft !== text) return;
+      currentCode = code;
+      $('listCode').textContent = code;
+      $('codeLine').hidden = historyMode || editing || !hasChecklist || !code;
+      $('copyHandoff').disabled = $('downloadList').disabled = false;
+      if (pendingList === text) showHandoff();
+    });
+  }
   function applyList(text, imported) {
     const next = JQL.custom(text);
     const normalized = JQL.serialize(next);
     const changed = normalized !== draft;
-    if (changed && (hasLocal() || (imported && localDraft))) {
-      const loss = [imported && localDraft && '尚未下载的自制清单',hasLocal() && '已选材料和命名'].filter(Boolean);
-      if (!confirm('将替换' + loss.join('和') + '，不会删除原件。继续吗？')) {
-        update();
-        return;
-      }
+    const reselect = imported || changed || edited || text !== draft;
+    const replacing = hasLocal() || hasNames() || failedChanges.size > 0;
+    const unsaved = changed && imported && localDraft;
+    const compare = hasChecklist || replacing || files.size > 0;
+    const diff = changed && compare ? JQL.changes(rules[0],next) : null;
+    const proposal = {next,normalized,changed,imported,diff,reselect};
+    if (unsaved || (reselect && replacing)) {
+      proposed = proposal;
+      $('hint').textContent = '核对后再决定是否替换清单。';
+      $('go').textContent = '等待核对清单';
+      $('reviewTitle').textContent = changed ? '核对清单变化' : '清单内容相同';
+      $('reviewCodes').textContent = '请对照最新通知，清单码不能判断新旧。';
+      Promise.all([JQL.listCode(rules[0]),JQL.listCode(next)]).then(([before,after])=>{
+        if (proposed !== proposal) return;
+        $('reviewCodes').textContent = before && after ?
+          '当前 '+before+'  →  待用 '+after+'。请对照最新通知，清单码不能判断新旧。' :
+          '此浏览器未提供清单码，请逐行对照最新通知。';
+      });
+      $('reviewSummary').textContent = diff ? changeSummary(diff) :
+        '无法判断是否为同一批次。换批时请重新选择材料，沿用原件前请逐份核对。';
+      $('reviewRows').replaceChildren(...(diff?.details || []).map(line=>make('li',line)));
+      const loss = [unsaved && '尚未下载的自制清单',replacing && '当前选件和命名'].filter(Boolean);
+      $('reviewLoss').textContent = '确认后将清除'+loss.join('和')+'。原件和已下载文件仍在本机。';
+      $('cancelList').textContent = editing ? '返回编辑' : listFailure ? '取消替换' : '保留原清单';
+      $('acceptList').textContent = replacing ? '应用并重选' : '替换清单';
+      $('review').showModal();
+      return;
     }
-    if (changed) {
+    useList(proposal);
+  }
+  function useList({next,normalized,changed,imported,diff,reselect}) {
+    if (reselect) {
       clearSelections();
-      localDraft = !imported && normalized !== JQL.example;
+      lastChange = diff;
+      $('changeDetail').open = false;
+      $('changeRows').replaceChildren(...(diff?.details || []).map(line=>make('li',line)));
+      $('changeTitle').textContent = diff ? '与上一份清单相比' : '';
+      $('changeSummary').textContent = diff ? changeSummary(diff) : '';
+      $('changeTip').textContent = diff ? '按当前清单重新选件和命名。旧成品请分开存放，勿混交。' : '';
+      if (diff && diff.details.length <= 3 && diff.details.join('').length <= 140) $('changeDetail').open = true;
     }
+    if (changed) localDraft = !imported && normalized !== JQL.example;
     draft = normalized;
     rules = [next];
+    listFailure = '';
+    hasChecklist = true;
     editMode(false);
-    $('origin').textContent = imported ? '已导入' : draft === JQL.example ? '参赛示例' : '自定义';
+    if (imported || changed) origin = imported ? '已导入' : draft === JQL.example ? '参赛示例' : '自定义';
+    refreshCode();
+    showListState();
     render();
-    $('edit').focus({preventScroll:true});
+    if (diff) $('changes').focus();
+    else $('edit').focus({preventScroll:true});
   }
+  $('cancelList').onclick = () => $('review').close();
+  $('review').onclose = () => {
+    if (!proposed || $('review').open) return;
+    proposed = null;
+    update();
+    if (editing) $('text').focus();
+    else if (listFailure) $('listError').focus();
+    else inform('未替换，仍使用原清单。请核对适用批次。',true);
+  };
+  $('acceptList').onclick = () => {
+    if (!proposed) return;
+    const pending = proposed;
+    proposed = null;
+    $('review').close();
+    useList(pending);
+  };
   $('custom').onclick = () => switchMode(false);
   $('schools').onclick = () => switchMode(true);
-  $('name').oninput = update;
+  $('name').oninput = () => {
+    if (!$('naming').inert && !proposed) update();
+  };
   $('rename').onclick = () => {
     namingMode(!individual);
     update();
@@ -355,7 +483,7 @@
   };
   $('exception').onchange = $('phd').onchange = () => {
     const keep = new Set(fields().map(x => x.key));
-    for (const key of files.keys()) if (!keep.has(key)) {
+    for (const key of [...files.keys(),...failedChanges]) if (!keep.has(key)) {
       files.delete(key);
       failedChanges.delete(key);
     }
@@ -363,15 +491,18 @@
   };
   $('edit').onclick = () => {
     editMode(true);
+    showListState();
     update();
     $('text').focus();
   };
   $('cancelEdit').onclick = () => {
     editMode(false);
+    showListState();
     update();
     $('edit').focus();
   };
   $('text').oninput = () => {
+    edited = true;
     $('editError').textContent = '';
     $('text').setAttribute('aria-invalid','false');
     update();
@@ -399,36 +530,79 @@
       }
     }
   };
+  // In canonical text a heading ends in ASCII ] and optional items in ?.
+  // rc.1 treats a required label ending in 】 or ］ as a broken heading.
+  const needsNewReader = text => /[】］]$/mu.test(text);
+  function showHandoff() {
+    const check = currentCode ? '核对清单码 '+currentCode : '逐行核对清单';
+    $('handoff').textContent = '在电脑上用交齐了 0.2.0-rc.2 或更新版，点「打开清单」选择随附的 .txt，'+check+
+      '。导入报错请勿生成，rc.1 可能沿用旧要求。按最新通知准备 '+rules[0].outputs.length+
+      ' 份 PDF，提交前逐页检查。工具下载 https://github.com/sui-ni2/JiaQile';
+  }
   $('save').onclick = () => {
+    if ($('save').disabled || historyMode || editing) return;
     pendingList = JQL.serialize(rules[0]);
+    shareRound++;
     $('shareText').textContent = pendingList;
+    $('legacyWarning').hidden = !needsNewReader(pendingList);
+    showHandoff();
+    $('copyStatus').textContent = '只复制上方说明。系统剪贴板可能同步。';
     $('share').showModal();
+  };
+  $('copyHandoff').onclick = async () => {
+    if (!pendingList || !$('share').open || $('copyHandoff').disabled) return;
+    const round = shareRound;
+    const note = $('handoff');
+    try {
+      await navigator.clipboard.writeText(note.textContent);
+      if (round === shareRound) $('copyStatus').textContent = '已复制说明。请自行附上空白清单和通知。';
+    } catch {
+      if (round !== shareRound) return;
+      const selection = window.getSelection();
+      selection.selectAllChildren(note);
+      $('copyStatus').textContent = '请按 Ctrl+C 或 ⌘C 复制已选中的说明。';
+    }
   };
   $('downloadList').onclick = () => {
     if (!pendingList) return;
     const link = make('a');
     const url = URL.createObjectURL(new Blob([pendingList],{type:'text/plain;charset=utf-8'}));
     link.href = url;
-    link.download = '交齐了-空白清单.txt';
+    const version = needsNewReader(pendingList) ? '-请用rc.2或新版' : '';
+    link.download = '交齐了-空白清单'+version+(currentCode ? '-'+currentCode : '')+'.txt';
     link.click();
     localDraft = false;
     setTimeout(() => URL.revokeObjectURL(url),30000);
     $('share').close();
   };
   $('share').onclose = () => {
+    if ($('share').open) return;
+    shareRound++;
     pendingList = '';
     $('shareText').textContent = '';
+    $('legacyWarning').hidden = true;
+    $('handoff').textContent = '';
+    $('copyStatus').textContent = '';
   };
   $('closeShare').onclick = () => $('share').close();
   $('help').onclick = () => $('guide').showModal();
   $('closeGuide').onclick = () => $('guide').close();
   $('read').onclick = () => $('load').click();
+  $('retryList').onclick = $('read').onclick;
+  $('keepList').onclick = () => {
+    listFailure = '';
+    showListState();
+    update();
+    inform('已继续使用原清单。请核对适用批次。',true);
+  };
   function reading(active) {
     $('workspace').setAttribute('aria-busy',String(active));
     $('inputs').inert = $('naming').inert = active;
-    for (const id of ['read','save','edit','fill','schools']) $(id).disabled = active;
+    for (const id of ['read','save','edit','fill','schools','keepList','retryList']) $(id).disabled = active;
+    if (!active) showListState();
     if (active) {
       invalidate();
+      $('go').textContent = '读取清单中';
       $('hint').textContent = '正在读取清单…';
     }
   }
@@ -450,9 +624,11 @@
     } catch (error) {
       if (turn !== revision) return;
       reading(false);
-      update();
       const reason = error.name === 'Error' ? error.message : '无法读取文件，请重新选择。';
-      announce('清单未导入，保留原清单。' + reason);
+      listFailure = '清单未导入。'+reason+' 原清单仍在，已暂停生成和分享。';
+      showListState();
+      update();
+      $('listError').focus();
     }
   };
   $('reset').onclick = () => {
@@ -461,6 +637,7 @@
     clearSelections();
     editMode(false);
     $('actions').hidden = historyMode;
+    showListState();
     render();
   };
   $('fill').onclick = async () => {
@@ -507,6 +684,27 @@
     }
   };
 
+  function reviewCopies(results,turn) {
+    const pairs = results.flatMap(result=>result.sameInputs);
+    if (!pairs.length) return downloads(results);
+    const labels = new Map(fields().map(item=>[item.key,item.label]));
+    const names = pairs.map(([a,b])=>'「'+labels.get(a)+'」和「'+labels.get(b)+'」');
+    $('goArea').hidden = true;
+    $('resultTitle').textContent = '请核对文件版本';
+    inform(names.join('、')+'的内容相同。若原件和匿名件需要分开，请更换文件后重新生成。',true);
+    const check = make('button','返回检查选件','fix');
+    const allow = make('button','确认共用，显示下载','fix');
+    check.onclick = () => {
+      if (turn !== revision) return;
+      update();
+      controls.get(pairs[0][1])?.focus();
+    };
+    allow.onclick = () => {
+      if (turn === revision) downloads(results);
+    };
+    $('message').append(check,allow);
+  }
+
   function downloads(results) {
     const labels = new Map(fields().map(item => [item.key,item.label]));
     const links = [];
@@ -538,7 +736,8 @@
     $('resultTitle').textContent = '下载与核对';
     $('outputCount').textContent = results.length + ' 份 PDF';
     const practice = results.some(result => result.practice);
-    inform((practice ? '仅供练习，请勿提交。' : '') + '逐份下载，核对文件名和页序。',true);
+    inform((practice ? '仅供练习，请勿提交。' : '') +
+      (lastChange && !historyMode ? '请与旧成品分开保存。' : '') + '逐份下载，核对文件名和页序。',true);
   }
 
   $('cancelBuild').onclick = () => {
@@ -567,7 +766,7 @@
       if (turn === revision) {
         activeBuild = null;
         $('cancelBuild').hidden = true;
-        downloads(results);
+        reviewCopies(results,turn);
       }
     } catch (error) {
       if (turn !== revision) return;
@@ -589,6 +788,8 @@
     reading(false);
     clearSelections();
     editMode(false);
+    refreshCode();
+    showListState();
     $('load').value = '';
     render();
     $('startup').hidden = true;
@@ -596,6 +797,19 @@
   }
   window.addEventListener('pagehide',() => {
     invalidate();
+    proposed = null;
+    if ($('review').open) $('review').close();
+    if ($('guide').open) $('guide').close();
+    // A restored tab should start like a new visit, without old labels in
+    // the comparison panels or an earlier user's pending replacement.
+    draft = JQL.example;
+    rules = [JQL.custom(draft)];
+    origin = '参赛示例';
+    listFailure = currentCode = '';
+    hasChecklist = localDraft = editing = edited = false;
+    lastChange = null;
+    for (const id of ['reviewRows','changeRows']) $(id).replaceChildren();
+    for (const id of ['reviewCodes','reviewSummary','changeSummary','listError','listCode']) $(id).textContent = '';
     clearSelections();
     $('list').replaceChildren();
     controls.clear();

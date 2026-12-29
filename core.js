@@ -5,7 +5,7 @@
   const unsafe = /[<>:"/\\|?*\[\]{}\u0000-\u001f\u007f-\u009f\u00ad\u061c\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff\ufffd]/u;
   const token = (s, max = 50) => {
     const v = s.trim().normalize('NFC');
-    if (!v || v.length > max || unsafe.test(v) || v.endsWith('.')) {
+    if (!v || v.length > max || unsafe.test(v) || /[\ud800-\udfff]/u.test(v) || v.endsWith('.')) {
       throw Error('请使用 1 至 ' + max + ' 个字符，去掉特殊符号和末尾句点。');
     }
     return v;
@@ -43,7 +43,7 @@
       if (header) {
         finish();
         heading = number;
-        const rawTitle = (header[1] ?? header[2] ?? header[3]).trim().replace(/\.pdf$/i, '');
+        const rawTitle = (header[1] ?? header[2] ?? header[3]).trim().replace(/\.pdf$/i, '').trimEnd();
         if (/\.pdf$/i.test(rawTitle)) fail(number,'组名不需要重复的 .pdf 后缀。');
         const title = readToken(rawTitle);
         if (seen.has(title.toLowerCase())) fail(number,'每份输出文件要有不同的名称。');
@@ -52,7 +52,10 @@
         outputs.push({ title, name:'{name}-' + title + '.pdf', items:[] });
         continue;
       }
-      if (!outputs.length || /^[\[【［]|[\]】］]$/u.test(line)) {
+      // Full-width qualifiers belong to the material label, e.g. 证书【盖章】.
+      // Removing the optional marker must not turn them into a broken heading.
+      const qualifier = /(?:【[^【】]+】|［[^［］]+］)$/u.test(line);
+      if (!outputs.length || /^[\[【［]/u.test(line) || (!qualifier && /[\]】］]$/u.test(line))) {
         fail(number,'请用成对的方括号写组名，例如 [报名材料]。');
       }
       const optional = /[?？]$/u.test(line);
@@ -77,6 +80,64 @@
     ].join('\n')).join('\n\n');
   }
 
+  // A human comparison aid, never an assertion of authenticity or recency.
+  async function listCode(rule, subtle = globalThis.crypto?.subtle) {
+    const text = serialize(rule);
+    if (!subtle) return '';
+    try {
+      const digest = await subtle.digest('SHA-256', new TextEncoder().encode(text));
+      const hex = Array.from(new Uint8Array(digest,0,5), b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
+      return hex.slice(0,5)+'-'+hex.slice(5);
+    } catch {
+      return ''; // Some local-file contexts do not support Web Crypto.
+    }
+  }
+
+  // Compare the relative order of surviving entries only. Adding a proof at
+  // the start must not make every later item appear to have been reordered.
+  function orderChanged(before, after) {
+    const oldOrder = before.filter(item=>after.includes(item));
+    return after.filter(item=>before.includes(item)).some((item,i)=>item !== oldOrder[i]);
+  }
+
+  function changes(previous, next) {
+    const byKey = items=>new Map(items.map(item=>[item.key,item]));
+    const before = byKey(fields([previous],{})), after = byKey(fields([next],{}));
+    const addedRequired = [], promoted = [], removed = [], reordered = [], details = [];
+    for (const {key,label,optional} of after.values()) {
+      if (optional) continue;
+      if (!before.has(key)) addedRequired.push(label);
+      else if (before.get(key).optional) promoted.push(label);
+    }
+    for (const {key,label} of before.values()) if (!after.has(key)) removed.push(label);
+    const oldGroups = new Map(previous.outputs.map(group=>[group.title,group]));
+    const titles = next.outputs.map(group=>group.title);
+    if (orderChanged([...oldGroups.keys()],titles)) details.push('分组顺序调整为 '+titles.join(' → '));
+    for (const {title,items} of next.outputs) {
+      const labels = items.map(item=>item.label+(item.optional ? '（可选）' : '')).join(' → ');
+      if (!oldGroups.has(title)) {
+        details.push('新增分组「'+title+'」 · '+labels);
+        continue;
+      }
+      const oldItems = byKey(oldGroups.get(title).items), newItems = byKey(items);
+      const edits = [];
+      for (const {key,label,optional} of items) {
+        const prior = oldItems.get(key);
+        const kind = optional ? '可选' : '必交';
+        if (!prior) edits.push('新增「'+label+'」'+kind);
+        else if (prior.optional !== optional) edits.push('改为'+kind+'「'+label+'」');
+      }
+      for (const {key,label} of oldItems.values()) if (!newItems.has(key)) edits.push('移除「'+label+'」');
+      if (edits.length) details.push(title+' · '+edits.join('，'));
+      if (orderChanged([...oldItems.keys()],[...newItems.keys()])) {
+        reordered.push(title);
+        details.push(title+' · 顺序调整为 '+labels);
+      }
+    }
+    for (const title of oldGroups.keys()) if (!titles.includes(title)) details.push('移除分组「'+title+'」');
+    return {addedRequired,promoted,removed,reordered,details};
+  }
+
   function fields(rules, options) {
     const unique = new Map();
     for (const r of rules) for (const o of r.outputs) for (const entry of o.items) {
@@ -97,7 +158,7 @@
     return rule.outputs.map((o, index) => {
       let name;
       if (!rule.historical && info.filenames) {
-        const base = (info.filenames[index] || '').trim().replace(/\.pdf$/i, '');
+        const base = (info.filenames[index] || '').trim().replace(/\.pdf$/i, '').trimEnd();
         if (!base) throw Error('请填写第 ' + (index + 1) + ' 份文件的名称。');
         if (/\.pdf$/i.test(base)) throw Error('请去掉重复的 .pdf 后缀。');
         name = token(base, 110) + '.pdf';
@@ -132,5 +193,5 @@
     return { missing:[...missing], outputs:missing.size ? [] : outputs, subject };
   }
 
-  globalThis.JQL = { example, custom, fields, filenames, plan, serialize, decodeList };
+  globalThis.JQL = { example, custom, fields, filenames, plan, serialize, decodeList, changes, listCode };
 })();
