@@ -4,6 +4,22 @@
 
 ## 不会写代码也能帮忙
 
+**有一条公开要求，想知道能否做成清单？** 先[查已有提议](https://github.com/sui-ni2/JiaQile/issues?q=is%3Aissue)，没有同样的问题时可[直接提出规则](https://github.com/sui-ni2/JiaQile/issues/new?template=checklist.md)或[离线读模板](.github/ISSUE_TEMPLATE/checklist.md)。不用 Git、无需先试跑。只贴公开网页链接、适用单位与角色、年份和期限，再用虚构材料写出预期顺序和另交项。只改一处也请保留出处。请勿上传附件或截图，GitHub 会公开账号和正文。
+
+例如，课程汇编的最后一项在两份通知里不同。[对照目录和课件两种要求](docs/COURSE.md)。想先练习时，在新标签页打开工具，点「编辑清单」，用下面的虚构清单**完整替换原文**。点「应用清单」后用模拟文件试跑并生成。资格核验有报名表和原件，共 2 页。匿名评审只有匿名版，共 1 页。
+
+分开标签能避免自动复用，仍须选对两个版本。**工具不会匿名化文件。** 若要求匿名，请按通知用「逐份命名」去掉评审件文件名里的身份信息，另查正文和元数据。
+
+```text
+[资格核验]
+报名表
+作品原件
+
+[匿名评审]
+作品匿名版
+附录?
+```
+
 你可以独自体验，随时停止。试用包里打开 `START.html` 即可用虚构文件完成一次报名和补交。反馈可选，复制或保存只发生在本机。若选择在 Issues 留言，账号和文字会公开。不要附文件或截图。请说明是练习、实际使用还是自动化测试。
 
 You can try the optional trial kit without an invitation. Feedback is voluntary. GitHub comments reveal your account and text. Share only a non-identifying note. Distinguish practice from actual use and automation.
@@ -20,9 +36,9 @@ You can try the optional trial kit without an invitation. Feedback is voluntary.
 2. 留在原页面，点「编辑清单」。只在末行「参赛声明」后加一个 `?`。点「应用清单」，核对「改为可选」提示。只用默认模拟件时直接生效。
 3. 再次试跑、生成。第一份仍是报名表、在读证明（01、02）。第二份只剩在读证明（02），少的是参赛声明。模拟编号会随清单重新分配，比较其他版本时请按材料名和页序核对。
 
-结果符合预期就完成了，无需留言。想继续时，可以让「在读证明」仅在第二组可选。因为第一组仍必交，第二组也会包含它。若第二组应当完全排除该件，删除第二组的这一行再试。更完整的补件对照见[初版](examples/competition.txt)与[修订版](examples/competition-revised.txt)。
+符合预期即可结束，无需留言。想接着做第二轮时，再点「编辑清单」，**先删掉「参赛声明」后的问号，恢复为必交**。然后只给第二组「在读证明」加问号。应用清单、试跑并生成。因第一组仍必交，两份都包含在读证明，页数回到 2 和 2。再删除第二组「在读证明」整行，保留必交的参赛声明，应用后再试一次。第二份这次只剩参赛声明。与最初把参赛声明改为可选时相比，同样是 1 页，内容已不同。更多变动见[初版](examples/competition.txt)与[修订版](examples/competition-revised.txt)。
 
-如果发现尚未记录的差异或有新的虚构场景，先查[已有讨论](https://github.com/sui-ni2/JiaQile/issues?q=is%3Aissue)，再按意愿[打开清单提议模板](https://github.com/sui-ni2/JiaQile/issues/new?template=checklist.md)。也可先[离线读模板](.github/ISSUE_TEMPLATE/checklist.md)。说明改动了哪一行、预期和实际少了哪一页。只贴虚构文本，勿附清单码、文件或截图。
+发现新的差异时，查重后可用本页开头的模板。只贴虚构文本，说明改了哪一行、预期和实际各有什么。请勿附清单码、文件或截图。
 
 若贡献代码，参考[成对清单的断言](tests/checklist.test.cjs)，先覆盖变更前后、缺件阻断和共用页顺序。维护者会核对适用范围、来源、许可和测试，决定是否收录到源码或离线示例。发行文件需要列入白名单。
 
@@ -38,6 +54,12 @@ You can try the optional trial kit without an invitation. Feedback is voluntary.
 
 Chinese and English reports are welcome. Read the [code of conduct](CODE_OF_CONDUCT.md) and [privacy policy](SECURITY.md). Use fictional inputs only. Keep real names, IDs, paths, screenshots, private correspondence and application documents out of issues and pull requests.
 
+**Have a public requirement to suggest?** [Check past proposals](https://github.com/sui-ni2/JiaQile/issues?q=is%3Aissue), then [suggest a rule](https://github.com/sui-ni2/JiaQile/issues/new?template=checklist.md) or [read the template offline](.github/ISSUE_TEMPLATE/checklist.md). No Git skills or prior test run required. Even for a single change, cite the public notice, scope, role, year and deadline. Give the expected order and separate submissions using fictional labels. Your GitHub account and text will be public. Never attach files or screenshots.
+
+Compare the two historical [course packet examples](docs/COURSE.md). For practice, open the app in a fresh tab. Click 编辑清单 (Edit) and **replace all existing text** with the fictional block near the top of this page. Apply, try the samples and generate. Expect Form and Original in the first output and only the anonymous version in the second, two pages and one page.
+
+Separate labels prevent automatic reuse. Select the right versions yourself. JiaQile cannot anonymize documents. If required, use 逐份命名 (Name files individually) to remove identifying information from the review filename. Check the text and metadata too.
+
 Good first contributions include a clearer error message, a small regression test with synthetic pages, a translation fix, or a blank checklist based on a public notice. Give the source, applicable year, limits and expiration. Mark required, optional, shared and version-specific items explicitly. Distinguish source facts from your interpretation.
 
 ### Try a one-character change
@@ -48,9 +70,9 @@ Open the standalone HTML from [Releases](https://github.com/sui-ni2/JiaQile/rele
 2. Stay in the same tab. Click 编辑清单 (Edit). Append `?` to the last line 参赛声明 (Declaration). Click 应用清单 (Apply) and check for 改为可选 (Now optional). With only the default samples, the change applies immediately.
 3. Try the samples and generate again. Registration still contains Form and Enrollment (01, 02). Eligibility review now contains only Enrollment (02). The declaration page disappeared. Sample numbers can change in other revisions, so compare material names and page order.
 
-If everything matches, you are done. No issue is needed. For a second exercise, make 在读证明 (Enrollment) optional in the second group only. It is still required in the first group, so both outputs include it. Remove its line from the second group to exclude it there. See the [first list](examples/competition.txt) and the [revision](examples/competition-revised.txt) for a larger example.
+If everything matches, you are done. For a second exercise, click 编辑清单 again. **Remove the question mark from 参赛声明 first to make the declaration required again.** Add a question mark only to 在读证明 (Enrollment) in group two. Apply, try the samples and generate. Both outputs have two pages again because group one requires Enrollment. Delete the Enrollment line from group two, keeping Declaration required. Apply and try again. The second output now has only Declaration. Compare the two one-page results by content. For more changes, see the [first list](examples/competition.txt) and the [revision](examples/competition-revised.txt).
 
-If you found a new discrepancy or have a different fictional scenario, [search existing issues](https://github.com/sui-ni2/JiaQile/issues?q=is%3Aissue) first. You can [read the checklist template locally](.github/ISSUE_TEMPLATE/checklist.md) or [open it on GitHub](https://github.com/sui-ni2/JiaQile/issues/new?template=checklist.md). Include the changed line and the expected and actual page sequences. Omit codes, files, screenshots and personal details. For a code contribution, start with the [paired assertions](tests/checklist.test.cjs) and review the release allowlists.
+If you found a new discrepancy, use the links above. Include the changed line and expected and actual page sequences. Omit codes, files, screenshots and personal details. For a code contribution, start with the [paired assertions](tests/checklist.test.cjs) and review the release allowlists.
 
 Preserve local work and start on a topic branch. With Node.js 22.2 or newer, run `node --test` before editing. Demonstrate the issue, make a focused change, then run `node --check` on changed scripts, `node --test` and `git diff --check`. Follow [release verification](docs/RELEASING.md) for UI, file-handling and packaging changes. Keep the app functional from local files, with no analytics, sign-in or remote dependencies.
 

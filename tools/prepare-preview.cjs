@@ -18,6 +18,7 @@ const sources = [
   'CODEX-TASK.md','CONTRIBUTING.md','LICENSE','QUICKSTART.txt','README.md','README.en.md',
   'SECURITY.md','app.js','core.js','index.html','package-lock.json','package.json',
   'pdf.js','rules.js','style.css','examples/competition.txt','examples/competition-revised.txt',
+  'examples/course-directory.txt','examples/course-handouts.txt','docs/COURSE.md',
   'vendor/THIRD-PARTY-NOTICES.txt','vendor/pdf-lib.js',
   '.github/ISSUE_TEMPLATE/bug_report.md','.github/ISSUE_TEMPLATE/checklist.md',
   '.github/ISSUE_TEMPLATE/feedback.md','.github/ISSUE_TEMPLATE/config.yml',

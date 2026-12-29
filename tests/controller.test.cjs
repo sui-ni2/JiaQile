@@ -568,6 +568,23 @@ test('无需下载其他清单的贡献练习，参赛声明变为可选后只�
   assert.equal(get('links').children.length,0);
   assert.match(get('changeSummary').textContent,/现可不选.*参赛声明/);
   assert.deepEqual(await practice(),{pages:[2,1],labels:[['报名表','在读证明'],['在读证明']]});
+  // Continue from the last exercise, in the same tab. Keep one required item per group.
+  get('edit').click();
+  const first=get('text').value;
+  assert(first.endsWith('参赛声明?'));
+  const restored=first.slice(0,-1);
+  const share=restored.replace('[资格复核]\n在读证明','[资格复核]\n在读证明?');
+  get('text').value=share;
+  get('text').oninput();
+  get('apply').click();
+  assert.equal(get('links').children.length,0);
+  assert.deepEqual(await practice(),{pages:[2,2],labels:[['报名表','在读证明'],['在读证明','参赛声明']]});
+  get('edit').click();
+  get('text').value=get('text').value.replace('在读证明?\n','');
+  get('text').oninput();
+  get('apply').click();
+  assert.equal(get('links').children.length,0);
+  assert.deepEqual(await practice(),{pages:[2,1],labels:[['报名表','在读证明'],['参赛声明']]});
 });
 
 const newerList=fs.readFileSync(path.resolve(__dirname,'../examples/competition-revised.txt'),'utf8').trim();

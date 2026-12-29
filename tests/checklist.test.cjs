@@ -198,3 +198,49 @@ test('带配对中文说明的材料从选填转必交可以回读，拒绝残�
   }
   assert.equal(serialize(custom('[组]\n表📄')),'[组]\n表📄');
 });
+
+test('两份过期课程汇编场景使用与指南一致的清单，区分目录、另交课件和汇编内课件',()=>{
+  const guide=fs.readFileSync(path.join(__dirname,'../docs/COURSE.md'),'utf8').replace(/\r/g,'');
+  const blocks=[...guide.matchAll(/```text\n([\s\S]*?)\n```/g)].map(m=>m[1]);
+  assert.equal(blocks.length,2);
+  const start=['教学大纲',...Array.from({length:6},(_,i)=>'第'+(i+1)+'学时设计')];
+  const cases=[
+    ['course-directory.txt','练习甲课程汇编',[...start,'六个节段目录']],
+    ['course-handouts.txt','练习乙课程汇编',[...start,...Array.from({length:6},(_,i)=>'第'+(i+1)+'节段课件（已排版）')]]
+  ];
+  for (const [n,[file,title,labels]] of cases.entries()) {
+    const raw=fs.readFileSync(path.join(__dirname,'../examples',file));
+    const rule=custom(decodeList(raw)), text=serialize(rule);
+    assert.equal(blocks[n],text);
+    const code=require('node:crypto').createHash('sha256').update(text).digest('hex').slice(0,10)
+      .toUpperCase().replace(/^(.{5})/,'$1-');
+    assert(guide.includes('清单码 `'+code+'`'));
+    assert(guide.includes('../examples/'+file));
+    const items=fields([rule],{});
+    assert.deepEqual(items.map(f=>f.label),labels);
+    assert(items.every(f=>!f.optional));
+    const chosen=new Map(items.map(f=>[f.key,true]).reverse());
+    const result=plan(rule,{name:'模拟'},chosen);
+    assert.deepEqual(result.outputs,[{name:'模拟-'+title+'.pdf',keys:labels.map(x=>'local_'+x)}]);
+    chosen.delete(items.at(-1).key);
+    const failed=plan(rule,{name:'模拟'},chosen);
+    assert.deepEqual(failed.missing,[labels.at(-1)]);
+    assert.deepEqual(failed.outputs,[]);
+  }
+});
+
+test('贡献指南的虚构示例把原件和匿名版分开，漏选匿名件不能用原件替代',()=>{
+  const guide=fs.readFileSync(path.join(__dirname,'../CONTRIBUTING.md'),'utf8').replace(/\r/g,'');
+  const block=guide.match(/```text\n(\[资格核验\][\s\S]*?)\n```/);
+  assert(block);
+  const rule=custom(block[1]);
+  const selected=new Map([['local_报名表',true],['local_作品原件',true]]);
+  const blocked=plan(rule,{name:'合成'},selected);
+  assert.deepEqual(blocked.missing,['作品匿名版']);
+  assert.deepEqual(blocked.outputs,[]);
+  selected.set('local_作品匿名版',true);
+  assert.deepEqual(plan(rule,{name:'合成'},selected).outputs,[
+    {name:'合成-资格核验.pdf',keys:['local_报名表','local_作品原件']},
+    {name:'合成-匿名评审.pdf',keys:['local_作品匿名版']}
+  ]);
+});

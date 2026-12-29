@@ -4,7 +4,9 @@
 
 **Share the requirements once. Each person builds their own PDFs offline.** An organizer writes a small, readable checklist. Participants choose a file for each item on their own computers. If a document belongs in two outputs, they select it once and can see the page range in each result.
 
-JiaQile is designed for groups preparing repeated submissions, such as club registrations and competition reviews. It needs no account or server. The app has no upload or analytics features. The interface is in Simplified Chinese. The steps below give the exact button labels.
+**Received a blank `.txt` checklist?** Save the single HTML file below to your computer. Open it locally and click 打开清单. Check the instructions, choose PDFs, enter a prefix or individual names, then generate, download and review each result. No account, uploads or analytics. The interface is in Simplified Chinese.
+
+**Organizing a registration or revision?** [Make a group checklist](#if-you-organize-a-group) · [What goes last in a course packet?](docs/COURSE.md) · [Suggest a public rule](CONTRIBUTING.md)
 
 **[Download the app](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.4/JiaQile-0.2.0-rc.4.html)** · [Guided trial ZIP](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.4/JiaQile-0.2.0-rc.4-trial.zip) · [Offline folder ZIP](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.4/JiaQile-0.2.0-rc.4-offline.zip) · [v0.2.0-rc.4 prerelease & checksums](https://github.com/sui-ni2/JiaQile/releases/tag/v0.2.0-rc.4)
 
@@ -44,7 +46,7 @@ The optional award certificate was skipped. Click 清空材料 (Clear materials)
 
 **Check the latest notice.** An edited text file can still have another revision's name. Compare the code on screen with the notice and check the required items and order. If a code in the suggested filename disagrees with the text, rc.4 shows both codes and the checklist before import. Choose 另选清单 to pick another file. Escape keeps the current selections and pauses generation and sharing. Choose 已核对，使用正文 only if the displayed text matches the notice. Check other filenames, pasted text and lists without codes line by line.
 
-1. Click 打开清单 (Open checklist) to load their `.txt`. For pasted text, click 编辑清单 (Edit checklist) and then 应用清单 (Apply).
+1. Click 打开清单 (Open checklist) to load the `.txt`. For text, click 编辑清单 (Edit), select all, replace the entire draft with the blank requirements alone and click 应用清单 (Apply). A short note such as “Due Friday” on its own line can become a required item. Pasted text has no filename check. Compare the code, output count and every item with the current notice.
 2. Click 选择 PDF (Choose PDF) or drop one ordinary PDF on each row. You may omit an item if it is optional in every group. The checklist determines page order, regardless of selection order.
 3. Enter a prefix in 文件名前缀. Choose 逐份命名 (Name files individually) for custom names. Changing the prefix keeps the selected files. In rc.3, returning with the same prefix preserves individual edits. A new prefix rebuilds names from group titles. Successfully generating with a new prefix also clears old edits.
 4. Review, generate and download each file. Open the latest copy and verify actual names, sizes, readability, page ranges, versions and signatures. Browsers may append `(1)` to repeated downloads. You submit the files yourself.
@@ -53,7 +55,7 @@ The optional award certificate was skipped. Click 清空材料 (Clear materials)
 
 [See the revision screen](docs/images/revision.png) · [Check which page a single question mark removes](CONTRIBUTING.md)
 
-Open the replacement in **the same tab**. With your own files or names, compare the codes with the latest notice and choose 应用并重选 (Apply and reselect). With only the default samples, a change may take effect immediately. Click 用模拟文件试跑 again. Clear materials and reselect for a new batch, even if the text is identical. Retry a failed import, or choose 继续使用原清单 only if the old list still applies.
+Open the replacement in **the same tab**. With your own files or names, compare the codes with the latest notice and choose 应用并重选 (Apply and reselect). With only the default samples, a change may take effect immediately. Click 用模拟文件试跑 again. Clear materials and reselect for a new batch, even if the text is identical. Retry a failed import, or choose 继续使用原清单 only if the old list still applies. If you switch to plain text and 编辑清单 is unavailable, open the tool in a new tab and replace the entire default list.
 
 | Fictional exercise | [First checklist](examples/competition.txt) | [Revised checklist](examples/competition-revised.txt) |
 | --- | --- | --- |
@@ -66,7 +68,13 @@ The code compares blank requirements only. It cannot verify recency, origin, bat
 
 ### If you organize a group
 
-Update the checklist and notice together. After editing a saved text file, check the revised text in the app, download a fresh blank checklist and copy the updated instructions. Share that pair together.
+Send the current notice, round, naming pattern, deadline and submission channel separately with your blank checklist. Adapt the example below without adding personal details.
+
+> For [event and round], follow [current notice]. Submit to [channel] by [date and time]. Use [naming pattern]. Check which items belong together and which go separately. Prepare your own files on your device. Keep private materials out of group chats.
+
+A text editor can display the `.txt` even if someone cannot open the app. Brackets mark an output and a question mark indicates an optional item. If required anywhere, the same label is also included in matching optional positions.
+
+Update the checklist and notice together. After editing a saved text file, check the revised text in the app, then click 分享空白清单 (Share). Click 复制说明 (Copy instructions) first and check the copy succeeded. Click 下载清单 .txt (Download) next. Downloading closes the dialog. Share only the updated pair.
 
 Edit the starter checklist. Give each output a heading in square brackets. Put one item per line and add `?` to optional items. English labels work too.
 
