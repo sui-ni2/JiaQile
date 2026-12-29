@@ -1,14 +1,14 @@
 # 从第一次交接到持续维护
 
-**自助试用**　从[预发布版](https://github.com/sui-ni2/JiaQile/releases/tag/v0.2.0-rc.2)下载试用包即可独自体验。无需邀请，反馈自愿。以下小组对照方案供自愿参与者参考，不代表已有真人试用结果。
+**自助试用**　从[预发布版](https://github.com/sui-ni2/JiaQile/releases/tag/v0.2.0-rc.3)下载试用包即可独自体验。无需邀请，反馈自愿。以下小组对照方案供自愿参与者参考，不代表已有真人试用结果。
 
 ## 默认从自助试用开始
 
-**换队与共用项**　rc.2 中，逐份改名后换统一前缀再切回，可能恢复旧队名。换批请先「清空材料」，再选件和命名。若同名项在任一组必交，即使另一组写着「跳过」，生成时也会加入。rc.3 的源码构建修正了命名和预览，仍须核对实际成品。
+**换队与共用项**　rc.2 中，逐份改名后换统一前缀再切回，可能恢复旧队名。换批请先「清空材料」，再选件和命名。若同名项在任一组必交，即使另一组写着「跳过」，生成时也会加入。rc.3 修正了命名和预览，仍须核对实际成品。
 
-**补件核对**　如果之前使用 rc.1 时导入或添加选填件失败，请先用 rc.2 打开正确清单并重新选件。补件时在原页面核对新增必交和顺序。同一批补件与下一批主动复用分开记录。
+**补件核对**　如果之前使用 rc.1 时导入或添加选填件失败，请先用 rc.3 打开正确清单并重新选件。补件时在原页面核对新增必交和顺序。同一批补件与下一批主动复用分开记录。
 
-完整解压 [JiaQile 试用包](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.2/JiaQile-0.2.0-rc.2-trial.zip) 到新文件夹。无需安装、注册或提供任何联系方式。也可以跳过练习，直接使用单文件应用。
+完整解压 [JiaQile 试用包](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.3/JiaQile-0.2.0-rc.3-trial.zip) 到新文件夹。无需安装、注册或提供任何联系方式。也可以跳过练习，直接使用单文件应用。
 
 1. 解压后打开 `START.html`，从这里启动同目录的交齐了。用「练习」中的社团清单、三个文件和「青禾队」前缀生成第一轮。两份成品各三页。
 2. 手工按页核对，或在原试用页一次选中两份成品。再选「补交获奖证明」，导入「补件」中的新版清单，重新选三份原件并追加证明，成品为四页和三页。分别保存两轮同名文件。切换任务会清空当前核对和反馈。
@@ -56,6 +56,6 @@
 
 ## English
 
-In rc.2, returning to individual names after changing the prefix can restore a previous team’s name. Clear materials with 清空材料 before changing batches. A required item appears in every matching position even when the rc.2 preview says it will be skipped. The rc.3 source corrects naming and preview behavior. Verify the saved files.
+In rc.2, returning to individual names after changing the prefix can restore a previous team’s name. Clear materials with 清空材料 before changing batches. A required item appears in every matching position even when the rc.2 preview says it will be skipped. The rc.3 release corrects naming and preview behavior. Verify the saved files.
 
-The linked rc.2 trial is optional. Stop and recheck selections if an import or optional file failed. In the rc.2 build, stay in the same tab for a revision, check the change from optional to required and reselect the inputs. Keep the two rounds in separate folders. A correction in one batch and a fresh decision to reuse the tool for a later batch are different observations. Record each only if voluntarily reported.
+The linked rc.3 trial is optional. Stop and recheck selections if an import or optional file failed. In the rc.3 build, stay in the same tab for a revision, check the change from optional to required and reselect the inputs. Keep the two rounds in separate folders. A correction in one batch and a fresh decision to reuse the tool for a later batch are different observations. Record each only if voluntarily reported.

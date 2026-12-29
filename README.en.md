@@ -6,9 +6,9 @@
 
 JiaQile is designed for groups preparing repeated submissions, such as club registrations and competition reviews. It needs no account or server. The app has no upload or analytics features. The interface is in Simplified Chinese. The steps below give the exact button labels.
 
-**[Download the app](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.2/JiaQile-0.2.0-rc.2.html)** · [Guided trial ZIP](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.2/JiaQile-0.2.0-rc.2-trial.zip) · [Offline folder ZIP](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.2/JiaQile-0.2.0-rc.2-offline.zip) · [v0.2.0-rc.2 prerelease & checksums](https://github.com/sui-ni2/JiaQile/releases/tag/v0.2.0-rc.2)
+**[Download the app](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.3/JiaQile-0.2.0-rc.3.html)** · [Guided trial ZIP](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.3/JiaQile-0.2.0-rc.3-trial.zip) · [Offline folder ZIP](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.3/JiaQile-0.2.0-rc.3-offline.zip) · [v0.2.0-rc.3 prerelease & checksums](https://github.com/sui-ni2/JiaQile/releases/tag/v0.2.0-rc.3)
 
-**Click 清空材料 (Clear materials) before switching teams.** The downloads above are rc.2. Switching back to individual names after changing the prefix may restore a previous team's filename. Check the contents and names of saved files. A required file also goes into every matching optional position, even when the preview says 跳过 (skipped) before selection. The rc.3 source fixes both issues.
+**Upgrading from rc.2** — Check for old filenames if you switched back to individual naming after changing teams. Use 清空材料 (Clear materials) between batches, then select files and name them again. A required item also appears in matching optional positions. Review the saved PDFs before submitting.
 
 ![The practice run shows three required items and two PDFs. Enrollment appears on page 2 of the first output and page 1 of the second.](docs/images/practice.png)
 

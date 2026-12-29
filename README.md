@@ -6,9 +6,9 @@
 
 适合社团报名、竞赛资格复核、申请材料等重复收件场景。无账号、无上传、无遥测，可断网使用。界面为简体中文。
 
-**[直接下载单文件版](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.2/JiaQile-0.2.0-rc.2.html)** · [自助试用包](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.2/JiaQile-0.2.0-rc.2-trial.zip) · [完整离线包](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.2/JiaQile-0.2.0-rc.2-offline.zip) · [预发布版 v0.2.0-rc.2 与校验值](https://github.com/sui-ni2/JiaQile/releases/tag/v0.2.0-rc.2)
+**[直接下载单文件版](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.3/JiaQile-0.2.0-rc.3.html)** · [自助试用包](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.3/JiaQile-0.2.0-rc.3-trial.zip) · [完整离线包](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.3/JiaQile-0.2.0-rc.3-offline.zip) · [预发布版 v0.2.0-rc.3 与校验值](https://github.com/sui-ni2/JiaQile/releases/tag/v0.2.0-rc.3)
 
-**换队先点「清空材料」。** 上方下载是 rc.2。若曾逐份改名，换前缀再切回逐份命名可能带出旧队名。请检查已下载文件的内容和名称。一个组必交的材料也会放入其他组的同名选填处，即使未选件时预览写着「跳过」。rc.3 源码修正了这两处问题。
+**从 rc.2 更新**　若换队后曾切回「逐份命名」，请检查旧队名是否出现在新成品上。换批先点「清空材料」，再选件和命名。一个组必交的材料也会放入其他组的同名选填处。提交前请打开实际文件核对。
 
 ![交齐了的参赛示例。三项必交材料生成两份文件，右侧可核对共用材料所在页码。](docs/images/practice.png)
 
