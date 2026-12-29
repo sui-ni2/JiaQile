@@ -416,8 +416,15 @@ async function differentLabels(page,run) {
   await page.click('#go');
   await page.locator('#message').getByText(/内容相同/).waitFor();
   await gone(page);
+  assert.match(await page.innerText('#message'),/前缀/);
   await page.getByRole('button',{name:'返回检查选件'}).click();
   assert(await row(page,1).locator('.pick').evaluate(el=>el===document.activeElement));
+  await page.click('#go');
+  await page.getByRole('button',{name:'已核对匿名要求，显示下载'}).click();
+  assert.equal(await page.locator('a.download').count(),2);
+  await page.click('#rename');
+  await page.fill('#filename-1','评审稿');
+  await gone(page);
   await page.click('#go');
   await page.getByRole('button',{name:'确认共用，显示下载'}).click();
   assert.equal(await page.locator('a.download').count(),2);
@@ -426,6 +433,54 @@ async function differentLabels(page,run) {
   await generate(page,2);
   assert(!/内容相同/.test(await page.innerText('#message')));
   run.checks.push('copy with different label blocked until review, replacement, deliberate reuse');
+}
+
+async function anonymousReview(page,run) {
+  await page.reload();
+  await page.locator('#workspace').waitFor();
+  await page.click('#edit');
+  const title = '[匿名版（不署名）]';
+  await page.fill('#text','[实名版]\n封面\n'+title+'\n封面');
+  await page.click('#apply');
+  await page.click('#save');
+  assert.match(await page.innerText('#sharedRows'),/匿名.*共用/);
+  await page.click('#closeShare');
+  await page.fill('#name','练习甲');
+  await choose(page,0,1);
+  await page.click('#go');
+  const edit = page.getByRole('button',{name:'编辑清单，分开选件'});
+  await edit.waitFor();
+  await gone(page);
+  assert.match(await page.innerText('#message'),/共用.*封面.*前缀/);
+  await widthCheck(page,320);
+  await accessibility(page,run,'anonymous output review');
+  await widthCheck(page,1365);
+  await edit.press('Enter');
+  await page.fill('#text','[实名版]\n实名封面\n'+title+'\n匿名封面');
+  await page.click('#apply');
+  await page.click('#acceptList');
+  await gone(page);
+  assert.equal(await page.locator('.row').count(),2);
+  assert.equal(await page.inputValue('#name'),'');
+  assert(await page.isDisabled('#go'));
+  await choose(page,1,2);
+  await choose(page,0,1);
+  await page.fill('#name','练习甲');
+  for (const second of [null,'练习甲【评审稿】']) {
+    if (second) await page.fill('#filename-1',second);
+    await page.click('#go');
+    const rename = page.getByRole('button',{name:'修改文件名',exact:true});
+    await rename.waitFor();
+    await gone(page);
+    assert.doesNotMatch(await page.innerText('#message'),/共用/);
+    await rename.press('Enter');
+    assert(await page.locator('#filename-1').evaluate(el=>el===document.activeElement));
+  }
+  await page.fill('#filename-1','评审稿');
+  await generate(page,2);
+  assert.deepEqual(await page.locator('a.download').evaluateAll(links=>links.map(a=>a.download)),
+    ['练习甲-实名版.pdf','评审稿.pdf']);
+  run.checks.push('anonymous review, shared input split, reselect, prefix retained, edit and regenerate');
 }
 
 async function history(page,run) {
@@ -730,6 +785,7 @@ async function start(engine,format,entry,from) {
     await sharedAndRenamed(page,run);
     await contributorExercise(page,run);
     await filenameCheck(page,run,from || shared);
+    await anonymousReview(page,run);
     assert.equal(run.externalRequests,0);
     assert.deepEqual(run.errors,[]);
     run.passed = true;

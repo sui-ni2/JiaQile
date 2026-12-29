@@ -2,6 +2,11 @@
 
 各版本的文件与发布时间见 [GitHub Releases](https://github.com/sui-ni2/JiaQile/releases)。
 
+## 0.2.0-rc.5 · 匿名件下载前核对 / Anonymous output review
+
+- 组名明确标为匿名或盲审时，检查是否与其他普通组共用选件，或在匿名文件名中沿用统一前缀。出现提醒后可改清单重选、改名或核实后继续。工具不会匿名化，仍须检查文件名、每一页和元数据。
+- For recognized anonymous or blind review headings, check for selected files shared with other groups and names that keep the common prefix. Edit the list and reselect files, rename the output, or confirm after review. Check filenames, pages and metadata yourself. The app cannot anonymize documents.
+
 ## 0.2.0-rc.4 · 清单码核对 / Filename and checklist codes
 
 - 标准下载名与正文的清单码不一致时，先展示正文、两个码和变化。另选或取消不会清除现有材料，退出后暂停生成和分享。只在明确确认后使用正文。

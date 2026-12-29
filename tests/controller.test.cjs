@@ -8,6 +8,9 @@ const html = fs.readFileSync(path.resolve(__dirname,'../index.html'),'utf8');
 let lastDownload = null;
 class Element {
   constructor(tag){this.tag=tag;this.children=[];this.value='';this.checked=false;this.textContent='';}
+  // Setting textContent removes old action buttons in the browser.
+  get textContent(){return this.text;}
+  set textContent(value){this.children.length=0;this.text=value;}
   append(...nodes){this.children.push(...nodes);}
   showModal(){this.open=true;}
   close(){this.open=false;this.onclose?.();}
@@ -158,6 +161,97 @@ async function startList(text) {
   if (get('review')?.open) get('acceptList').click();
 }
 const initial='[报名]\n报名表\n证明?';
+
+async function markedSheet(n) {
+  const doc=await PDFLib.PDFDocument.create({updateMetadata:false});
+  doc.addPage([380+n,571]);
+  return new File([await doc.save()],'sheet-'+n+'.pdf');
+}
+
+test('实名匿名组同名项即使一处可选也需核对，修改前缀后旧按钮不能放行',async()=>{
+  await startList('[实名版]\n封面\n报告\n[匿名版]\n封面?\n匿名报告');
+  assert.match(get('prefixTip').textContent,/匿名/);
+  get('save').click();
+  assert(!get('sharedWarning').hidden);
+  assert.match(get('sharedRows').children[0].textContent,/匿名.*共用/);
+  assert.doesNotMatch(get('handoff').textContent,/封面|匿名报告/);
+  get('closeShare').click();
+  for(let i=0;i<3;i++)selectItem(i,await markedSheet(i));
+  setName('样本甲');
+  await get('go').click();
+  assert.equal(get('links').children.length,0);
+  assert.match(get('message').textContent,/匿名.*共用.*封面/);
+  assert.match(get('message').textContent,/前缀/);
+  assert.doesNotMatch(get('message').textContent,/样本甲/);
+  const stale=get('message').children.at(-1);
+  setName('样本乙');stale.click();assert.equal(get('links').children.length,0);
+  await get('go').click();
+  const controls=get('message').children;
+  const old=controls.at(-1);
+  controls.find(b=>b.textContent.includes('编辑清单')).click();
+  assert.equal(get('editor').hidden,false);
+  old.click();assert.equal(get('links').children.length,0);
+  get('cancelEdit').click();
+});
+
+test('逐份命名仍保留实名前缀时定位匿名件改名，改掉后直接下载',async()=>{
+  await startList('[实名版]\n原表\n[匿名版]\n匿名表');
+  selectItem(0,await markedSheet(1));selectItem(1,await markedSheet(2));
+  setName('小队');get('rename').click();await get('go').click();
+  assert.equal(get('links').children.length,0);
+  assert.match(get('message').textContent,/匿名.*前缀/);
+  assert.doesNotMatch(get('message').textContent,/共用/);
+  get('message').children.find(b=>b.textContent.includes('修改文件名')).click();
+  const input=get('names').children[3];assert.equal(input.value,'小队-匿名版');
+  input.value='复核稿';input.oninput();
+  await get('go').click();
+  assert.equal(get('links').children.length,2);
+  assert.equal(get('links').children[1].children[0].download,'复核稿.pdf');
+});
+
+test('只有一份匿名件也检查前缀，资格材料组的共用项不能漏过',async()=>{
+  await startList('[盲审稿（请勿署名）]\n论文');
+  selectItem(0,await markedSheet(3));setName('练习组');await get('go').click();
+  assert.match(get('message').textContent,/前缀/);
+  assert.equal(get('links').children.length,0);
+  await startList('[资格材料]\n论文\n[匿名评审]\n论文');
+  selectItem(0,await markedSheet(1));get('rename').click();await get('go').click();
+  assert.match(get('message').textContent,/共用.*论文/);
+  assert.equal(get('links').children.length,0);
+});
+
+test('未选的共用选填不拦截，补选后拦截，只有一次有效的明确确认',async()=>{
+  await startList('[实名版]\n实名正文\n附页?\n[匿名版]\n匿名正文\n附页?');
+  selectItem(0,await markedSheet(1));selectItem(2,await markedSheet(2));
+  get('rename').click();await get('go').click();
+  assert.equal(get('links').children.length,2);
+  selectItem(1,await markedSheet(3));await get('go').click();
+  assert.equal(get('links').children.length,0);
+  assert.match(get('message').textContent,/共用.*附页/);
+  const allow=get('message').children.at(-1);
+  allow.click();allow.click();
+  assert.equal(get('links').children.length,2);
+  selectItem(1,await markedSheet(4));allow.click();
+  assert.equal(get('links').children.length,0);
+});
+
+test('同名跨版本共用和不同标签同内容合并核对，普通共用与内置模拟保持原流程',async()=>{
+  await startList('[实名版]\n封面\n作品\n[匿名版]\n封面\n匿名作品');
+  const copy=await markedSheet(2);
+  selectItem(0,await markedSheet(1));selectItem(1,copy);selectItem(2,new File([await copy.arrayBuffer()],'copy.pdf'));
+  setName('演练');await get('go').click();
+  assert.equal(get('links').children.length,0);
+  assert.match(get('message').textContent,/共用/);
+  assert.match(get('message').textContent,/内容相同/);
+  assert.match(get('message').textContent,/前缀/);
+  await startList('[实名版]\n稿件\n[匿名版]\n稿件');
+  await get('fill').click();await get('go').click();
+  assert.equal(get('links').children.length,2);
+  await startList('[报名]\n材料\n[复核]\n材料');
+  selectItem(0,await markedSheet(3));setName('合成');await get('go').click();
+  assert.equal(get('links').children.length,2);
+  assert.doesNotMatch(get('prefixTip').textContent,/匿名/);
+});
 
 test('分享时提示 rc.1 无法读取的必交尾注，下载名标注版本，正文和说明不泄露本机信息',async()=>{
   for (const [label,incompatible] of [['证明【盖章】?',false],['证明【盖章】',true],

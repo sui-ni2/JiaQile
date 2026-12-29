@@ -10,6 +10,8 @@
 
 **[Download the app](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.4/JiaQile-0.2.0-rc.4.html)** · [Guided trial ZIP](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.4/JiaQile-0.2.0-rc.4-trial.zip) · [Offline folder ZIP](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.4/JiaQile-0.2.0-rc.4-offline.zip) · [v0.2.0-rc.4 prerelease & checksums](https://github.com/sui-ni2/JiaQile/releases/tag/v0.2.0-rc.4)
 
+**Preparing a blind review copy?** Matching labels reuse one file. Give the two covers different labels, such as “Named cover” and “Anonymous cover”, and select each separately. Click 逐份命名 and remove identifying text from the prefilled review filename. Open the result and check its name, every page and the metadata. The app cannot anonymize documents.
+
 **Upgrading from rc.3**  The old reader shows the code computed from the text. The filename may still refer to a different revision. Check the text against the latest notice. After editing a saved list, export it again and update the instructions.
 
 **Upgrading from rc.2** — Check for old filenames if you switched back to individual naming after changing teams. Use 清空材料 (Clear materials) between batches, then select files and name them again. A required item also appears in matching optional positions. Review the saved PDFs before submitting.

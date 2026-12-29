@@ -315,6 +315,11 @@
       message += prefixChanged() ? '使用新前缀生成成功或切回逐份命名时，将清除旧的逐份名称。' :
         '同一前缀切回逐份命名可保留改名。';
     }
+    const cue = !editing && !historyMode && !listFailure && JQL.identityReview(rules[0]);
+    if (cue) {
+      if (cue.shared.length) message += '匿名件与其他组有同名材料，选中会共用。版本不同时请先编辑清单，给材料取不同名称。';
+      message += '请核对匿名件的文件名、页面和元数据。本工具不会匿名化。';
+    }
     if (tip.textContent !== message) tip.textContent = message;
   }
   function namingMode(split) {
@@ -611,6 +616,9 @@
     shareRound++;
     $('shareText').textContent = pendingList;
     const reminders = fields().map(JQL.sharedRequirement).filter(Boolean);
+    if (JQL.identityReview(rules[0])?.shared.length) {
+      reminders.unshift('匿名件与其他组有同名材料，选中会共用同一文件。');
+    }
     $('sharedRows').replaceChildren(...reminders.map(line=>make('li',line)));
     $('sharedWarning').hidden = !reminders.length;
     $('legacyWarning').hidden = !needsNewReader(pendingList);
@@ -762,23 +770,46 @@
 
   function reviewCopies(results,turn) {
     const pairs = results.flatMap(result=>result.sameInputs);
-    if (!pairs.length) return downloads(results);
+    const cue = historyMode || simulation ? null : JQL.identityReview(rules[0],results,prefixValue());
+    const shared = cue?.shared || [];
+    const prefixed = cue?.prefixed || [];
+    const identityRisk = shared.length || prefixed.length;
+    if (!pairs.length && !identityRisk) return downloads(results);
     const labels = new Map(fields().map(item=>[item.key,item.label]));
     const names = pairs.map(([a,b])=>'「'+labels.get(a)+'」和「'+labels.get(b)+'」');
     $('goArea').hidden = true;
-    $('resultTitle').textContent = '请核对文件版本';
-    inform(names.join('、')+'的内容相同。若原件和匿名件需要分开，请更换文件后重新生成。',true);
-    const check = make('button','返回检查选件','fix');
-    const allow = make('button','确认共用，显示下载','fix');
-    check.onclick = () => {
-      if (turn !== revision) return;
+    $('resultTitle').textContent = identityRisk ? '请核对匿名件' : '请核对文件版本';
+    const messages = [];
+    if (shared.length) {
+      const first = shared.slice(0,3).map(k=>'「'+labels.get(k)+'」').join('、');
+      messages.push('匿名件与其他组共用'+first+(shared.length>3?'等 '+shared.length+' 项':'')+'。换件会同时替换。版本不同时，请编辑清单分开命名并重选。');
+    }
+    if (prefixed.length) messages.push('第 '+prefixed.map(i=>i+1).join('、')+' 份匿名件的文件名仍带统一前缀，请检查是否含身份信息。');
+    if (pairs.length) messages.push(names.join('、')+'的内容相同。若原件和匿名件需要分开，请更换文件后重新生成。');
+    if (identityRisk) messages.push('工具不会匿名化。请核对文件名、每一页和元数据。');
+    inform(messages.join(''),true);
+    // The approval applies only to this exact, unchanged generation.
+    let decided = false;
+    function action(label,run) {
+      const button = make('button',label,'fix');
+      button.onclick = () => {
+        if (decided || turn !== revision) return;
+        decided = true;
+        run();
+      };
+      $('message').append(button);
+    }
+    if (shared.length) action('编辑清单，分开选件',()=> $('edit').click());
+    if (prefixed.length) action('修改文件名',()=>{
+      if (!individual) namingMode(true);
+      update();
+      nameInputs[prefixed[0]]?.focus();
+    });
+    if (pairs.length) action('返回检查选件',()=>{
       update();
       controls.get(pairs[0][1])?.focus();
-    };
-    allow.onclick = () => {
-      if (turn === revision) downloads(results);
-    };
-    $('message').append(check,allow);
+    });
+    action(identityRisk ? '已核对匿名要求，显示下载' : '确认共用，显示下载',()=>downloads(results));
   }
 
   function downloads(results) {

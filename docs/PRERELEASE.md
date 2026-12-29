@@ -1,18 +1,18 @@
-# 交齐了 0.2.0-rc.4 · 打开清单时核对文件名和正文
+# 交齐了 0.2.0-rc.5 · 下载前核对匿名件的选件和文件名
 
-**补件前请看清单正文。** 若有人改写了空白清单，保留的文件名可能还带着另一版的清单码。rc.3 及之前只显示按正文算出的码。请把页面上的清单码与最新通知相对照，逐项核对必交项和顺序。已经生成的 PDF 也请重新检查。
+**同时交实名版和匿名版时，请先检查旧成品。** rc.4 及更早版本中，两份清单项都叫「封面」时，只选一份就会放入两个成品。点「逐份命名」后，匿名件也可能保留统一前缀。
 
-- 打开带码的标准文件名时，若两码不同，将先显示两个码和清单正文。拿不准就点「另选清单」。按 Esc 会保留原有选件，暂停生成和分享。
-- 确认正文就是最新要求时，可选「已核对，使用正文」。应用后重新选件和命名。组织者修改文字后请重新下载空白清单并更新转发说明。
-- 普通自命名文本、直接粘贴和无法计算清单码的浏览器不做文件名核对。清单码不能证明批次、来源、新旧或 PDF 内容。
+- 版本不同，给材料取不同名称，例如「实名封面」和「匿名封面」。应用清单后，分别选择已处理好的文件。
+- 遇到「请核对匿名件」，可编辑清单并重选，或点「修改文件名」去掉身份信息。确认允许共用或前缀是规定编号后才继续。改名不会更换页面。
+- 提醒只识别部分组名，如「匿名版」「盲审稿」。内置模拟件不暂停下载。工具不会匿名化。无论有无提示，都要逐份检查文件名、页面、批注、标识和元数据。
 
-换批先点「清空材料」。改名不会更换选件。同一材料在任一组必交时，其他组的同名选填处也会同步加入。若该组应排除这一页，删去对应的整行。匿名件和原件用不同标签。
+换批先点「清空材料」。补件时核对最新通知、清单码和正文。若文件名与正文不一致，拿不准就点「另选清单」。清单码不能证明批次、来源、新旧或 PDF 内容。
 
 ## 按需下载一个文件
 
-- **第一次体验**　下载 [自助试用包](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.4/JiaQile-0.2.0-rc.4-trial.zip)，完整解压到新文件夹，双击 `START.html`。内含应用、三份虚构材料和一份补件，按照引导完成报名、核对和更新。无需找人配合。
-- **直接使用**　下载 [单文件 HTML](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.4/JiaQile-0.2.0-rc.4.html) 到电脑，用新版浏览器打开。聊天软件或网盘预览可能不会运行脚本。
-- **需要完整离线目录**　下载 [完整离线包](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.4/JiaQile-0.2.0-rc.4-offline.zip)，完整解压后打开 `index.html`，附快速指南和一份参赛清单。
+- **第一次体验**　下载 [自助试用包](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.5/JiaQile-0.2.0-rc.5-trial.zip)，完整解压到新文件夹，双击 `START.html`。内含应用、三份虚构材料和一份补件，按照引导完成报名、核对和更新。无需找人配合。
+- **直接使用**　下载 [单文件 HTML](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.5/JiaQile-0.2.0-rc.5.html) 到电脑，用新版浏览器打开。聊天软件或网盘预览可能不会运行脚本。
+- **需要完整离线目录**　下载 [完整离线包](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.5/JiaQile-0.2.0-rc.5-offline.zip)，完整解压后打开 `index.html`，附快速指南和一份参赛清单。
 
 GitHub 自动列出的 Source code 文件供开发者使用。单页和离线目录的校验值在 `SHA256SUMS.txt`，自助试用包见 `TRIAL-SHA256.txt`。从可信的项目版本页下载。
 
@@ -24,11 +24,11 @@ GitHub 自动列出的 Source code 文件供开发者使用。单页和离线目
 
 ## English
 
-A saved checklist can keep the name of a different revision. In rc.3 and earlier, compare the code on screen with the latest notice and check the requirements and order. Recheck existing results if the wrong checklist may have been used.
+**Recheck earlier blind review copies.** In rc.4 and earlier, matching labels can silently reuse one file in two outputs. Individual naming can also keep the common prefix in a review filename.
 
-This build compares codes in JiaQile's suggested filenames with codes computed from the normalized text. When they differ, 另选清单 lets you choose another file. Escape preserves the current selections and pauses generation and sharing. Choose 已核对，使用正文 only after verifying the displayed text. Re-export edited checklists and update the handoff note.
+Give different versions distinct labels, such as “Named cover” and “Anonymous cover”. Apply the list and choose each file separately. For recognized group headings such as “Anonymous copy” and “Blind review”, this build pauses before download if a file is shared with a group outside that set or a recognizable common prefix remains in the review filename. Edit the list and reselect, or use 修改文件名 to change the name. Only continue if the notice allows what you have checked.
 
-Other filenames, pasted text and browsers without code support require manual checks. Matching codes cannot confirm a batch, authenticity or recency. Clear materials between teams. A document required by one group also appears in every matching optional position.
+Built-in simulations skip this step. Headings can be missed. This app cannot anonymize documents. Review filenames, pages, annotations, logos and metadata yourself. Clear selections between teams. Check the text against the latest notice and choose 另选清单 if the suggested filename code disagrees and you are unsure.
 
 This desktop prerelease works offline. The interface is in Simplified Chinese. For a guided trial, extract the entire `-trial.zip` and open `START.html`. For the standalone app, save the HTML file and open it locally. The `-offline.zip` contains the unpacked app and quick start. Source code downloads are for developers.
 

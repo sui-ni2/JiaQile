@@ -10,6 +10,8 @@
 
 **[直接下载单文件版](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.4/JiaQile-0.2.0-rc.4.html)** · [自助试用包](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.4/JiaQile-0.2.0-rc.4-trial.zip) · [完整离线包](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.4/JiaQile-0.2.0-rc.4-offline.zip) · [预发布版 v0.2.0-rc.4 与校验值](https://github.com/sui-ni2/JiaQile/releases/tag/v0.2.0-rc.4)
 
+**要交匿名版？** 同名材料在各组共用同一份文件。把两组的「封面」改成「实名封面」和「匿名封面」，分别选件。点「逐份命名」后还要改掉匿名件中预填的个人信息。打开成品，核对文件名、每一页和元数据。工具不会匿名化。
+
 **从 rc.3 更新**　旧版只显示正文码。文件名里的码可能来自另一版，补件时请核对通知和清单正文。改写后请重新导出并更新转发说明。
 
 **从 rc.2 更新**　若换队后曾切回「逐份命名」，请检查旧队名是否出现在新成品上。换批先点「清空材料」，再选件和命名。一个组必交的材料也会放入其他组的同名选填处。提交前请打开实际文件核对。

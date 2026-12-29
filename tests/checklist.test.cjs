@@ -7,6 +7,63 @@ require('../core.js');
 const { custom, fields, plan, serialize, decodeList } = JQL;
 const fixture = fs.readFileSync(path.resolve(__dirname,'../examples/competition.txt'),'utf8');
 
+test('按清单组名识别实名与匿名版本，标题中的否定、混合称呼和普通共用不推断',()=>{
+  const inspect=(a,b)=>JQL.identityReview(custom('['+a+']\n报告\n['+b+']\n报告'));
+  for(const [a,b]of [['实名版','匿名版'],['作品署名稿','论文盲审'],['具名申请','盲评稿'],['Named copy','Anonymous copy'],['Identified','Blind review']]){
+    const pair=inspect(a,b);
+    assert.deepEqual(pair.anonymous,[1]);
+    assert.equal(pair.shared.length,1);
+    assert.deepEqual(inspect(b,a).anonymous,[0]);
+  }
+  for(const a of ['非匿名版','不匿名','实名匿名对照','Non-anonymous','Not anonymous','对照版']){
+    assert.equal(inspect('实名',a),null);
+  }
+  assert.equal(JQL.identityReview(custom('[报名]\n匿名材料\n[资格]\n实名材料')),null);
+  assert.equal(JQL.identityReview({historical:true}),null);
+  assert.deepEqual(inspect('资格核验','匿名评审').shared,['local_报告']);
+  assert.deepEqual(inspect('匿名附录','匿名评审').shared,[]);
+});
+
+test('匿名标题附加的禁止署名提示不应抵消匿名要求',()=>{
+  const inspect=(a,b)=>JQL.identityReview(custom('['+a+']\n封面\n['+b+']\n封面'));
+  for (const title of ['匿名版（不署名）','匿名版（请勿署名）','匿名版（不含实名信息）',
+      '盲审稿（不得署名）','Anonymous (not named)','Blind_review (not identified)']) {
+    assert.deepEqual(inspect('实名版（非匿名）',title)?.shared,['local_封面'],title);
+  }
+  for (const title of ['无需匿名','请勿匿名','不要求盲评','Non-blind review','Not_anonymous']) {
+    assert.equal(inspect('实名版',title),null,title);
+  }
+  assert.deepEqual(inspect('De-identified','匿名')?.anonymous,[0,1]);
+});
+
+test('前缀紧跟标点、符号或组名仍需核对，保留无关词的边界',()=>{
+  const rule=custom('[实名版]\n实名封面\n[匿名版]\n匿名封面');
+  const inspect=value=>JQL.identityReview(rule,[{ranges:[]},{ranges:[],name:value+'.pdf'}],'青禾队').prefixed;
+  for (const sep of ['+','＋','【','［','：','·','　','—','']) {
+    assert.deepEqual(inspect('青禾队'+sep+'匿名版'),[1],sep);
+  }
+  assert.deepEqual(inspect('青禾队'),[1]);
+  assert.deepEqual(inspect('青禾队伍'),[]);
+  assert.deepEqual(inspect('原青禾队-匿名版'),[]);
+});
+
+test('只核对实际两组都使用的键，并在逐份命名后按最终文件名检查统一前缀',()=>{
+  const rule=custom('[实名版]\n登记表\n报告?\n[无关]\n单据\n[匿名版]\n匿名表\n报告?\n[匿名附录]\n附页');
+  const key=rule.outputs[0].items[1].key;
+  const results=['组-实名版','组-无关','其他名称','组-匿名附录'].map(n=>({name:n+'.pdf',ranges:[]}));
+  results[0].ranges=[{key}];results[1].ranges=[{key}];
+  assert.deepEqual(JQL.identityReview(rule).shared,[key]);
+  assert.deepEqual(JQL.identityReview(rule,results,'组').shared,[]);
+  results[2].ranges=[{key}];results[3].ranges=[{key}];
+  const r=JQL.identityReview(rule,results,'组');
+  assert.deepEqual(r.shared,[key]);assert.deepEqual(r.prefixed,[3]);
+  results[3].name='组别.pdf';
+  assert.deepEqual(JQL.identityReview(rule,results,'组').prefixed,[]);
+  results[2].name='TEAM_review.pdf';
+  assert.deepEqual(JQL.identityReview(rule,results,'team').prefixed,[2]);
+  assert.deepEqual(JQL.identityReview(rule,results,'').prefixed,[]);
+});
+
 test('只认交齐了自己的带码下载名，兼容版本提示和另存的编号',()=>{
   for (const suffix of ['.txt',' (1).txt','(12).TXT']) {
     assert.equal(JQL.fileListCode('交齐了-空白清单-F3FAE-53118'+suffix),'F3FAE-53118');

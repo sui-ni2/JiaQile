@@ -15,7 +15,9 @@
 
 重组可能保留批注、链接、页内元数据或隐藏内容，也可能损坏书签、跳转和无障碍信息。请保留原件，逐页复核。签章、匿名与正式提交要求以接收方为准。不要把源文件和匿名版本设成相同标签。
 
-不同标签下的文件逐字节相同时，跨组下载须先确认共用。同一个标签的正常共用不会提示。此检查无法识别重存后仍显示身份的副本，也不能验证匿名。选填件添加失败时请重选或明确跳过。新清单导入失败时请先核对要求，勿用原清单提交新版。
+不同标签下的文件逐字节相同时，跨组下载须先确认共用。重存后字节会变，身份信息仍可能保留。选填件添加失败时请重选或明确跳过。新清单导入失败时请先核对要求，勿用原清单提交新版。
+
+同名材料会共用一份文件。rc.4 及更早版本可能直接提供带统一前缀和同一批页面的匿名件。请检查已生成的文件。rc.5 起，部分明确的组名（如「匿名版」「盲审稿」「Anonymous copy」）会触发提醒。如果该组与未标作匿名的组共用已选材料，或成品名仍带可识别的统一前缀，须先核对再下载。内置模拟件跳过这一步。组名识别可能出错，材料名、任意自定名称和文档内容均不能据此判定。工具不会匿名化。请逐份核对文件名、页面、批注、标识和元数据。
 
 本版本会为自身练习成品写入识别标记，拒绝再次作为输入。试用包的模拟原件有独立标记，不能与其他选件混用。重存、转印或外部生成的文件不保证能识别，请人工核对。容量与页数限制不能覆盖所有内存或性能问题。
 
@@ -37,7 +39,9 @@ The exported UTF-8 checklist includes group and item labels and optional markers
 
 The locally derived code may link identical checklists. It appears on screen, in the suggested text filename and in the optional organizer note. It provides no confidentiality, origin verification, recency or PDF validation. Clicking 复制说明 writes only the displayed steps, version guidance, repository URL, output count and available code to a clipboard that may sync. No link is opened or contacted by the app.
 
-Byte-identical files under different labels require review across outputs. Expected reuse of a shared label is unaffected. A re-saved document may still expose identity without triggering this check. Review anonymous files manually. Retry failed imports and missing optional inputs before relying on a result.
+Byte-identical files under different labels require review across outputs. A re-saved document may still expose identity without triggering this check. Retry failed imports and missing optional inputs before relying on a result.
+
+Matching labels reuse one file. In rc.4 and earlier a review copy can inherit the same pages and filename prefix without a warning. Check existing results. Starting with rc.5, recognized group titles such as “Anonymous copy” or “Blind review” prompt a check if another group outside that set uses the same selection or the output name retains a recognizable common prefix. Built-in simulations skip this step. The title check can miss cases or flag intentional reuse. It cannot judge arbitrary filenames, item labels or document contents. Review filenames, pages, logos, annotations and metadata manually.
 
 Use trusted, ordinary PDFs. Input checks reject recognized encryption, signature markers, interactive forms, attachments and certain actions. This is no guarantee of safety or validity. The app cannot redact, verify signatures or inspect eligibility. Hidden content, annotations, links or page metadata may survive. Navigation and accessibility information can change. Keep originals and check every output. Re-saving practice documents can remove the marker used to recognize them.
 

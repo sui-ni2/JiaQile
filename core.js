@@ -191,6 +191,37 @@
     return Array.from(unique.values());
   }
 
+  // A cue from explicit group headings, never a claim about PDF contents.
+  // Preview all possible matches. At download time intersect only selected ranges.
+  function identityReview(rule, results, prefix = '') {
+    if (rule.id !== 'custom') return null;
+    const anonymous = [], other = [];
+    rule.outputs.forEach(({title},i) => {
+      // Strip only the negated term. “匿名版（请勿署名）” is still anonymous.
+      const t = title.normalize('NFKC').toLowerCase().replace(/[_‐‑‒–—-]/gu,' ')
+        .replace(/(?:非|不|免|无|未|勿|严禁|无需|去掉|隐去|取消|不含|不要|不用|不得|不可|不要求)\s*(?:实名|具名|署名|匿名|盲审|盲评)/gu,' ')
+        .replace(/\b(?:non|not)\s*(?:anonymous|anonymi[sz]ed|blind(?:ed)?|named|identified)\b/g,' ')
+        .replace(/\bde\s*identified\b/g,'anonymous');
+      const blind = /匿名|盲审|盲评|\b(?:anonymous|anonymi[sz]ed|blinded|blind\s+review)\b/u.test(t);
+      const named = /实名|具名|署名|\b(?:named|identified)\b/u.test(t);
+      (blind && !named ? anonymous : other).push(i);
+    });
+    if (!anonymous.length) return null;
+    const keys = indexes => new Set(indexes.flatMap(i =>
+      (results ? results[i].ranges : rule.outputs[i].items).map(item => item.key)));
+    const otherKeys = keys(other);
+    const shared = [...keys(anonymous)].filter(k => otherKeys.has(k));
+    const comparable = text => text.normalize('NFKC').toLowerCase();
+    const base = comparable(prefix.trim());
+    const prefixed = results && base ? anonymous.filter(i => {
+      const value = comparable(results[i].name.replace(/\.pdf$/i,''));
+      if (!value.startsWith(base)) return false;
+      const rest = value.slice(base.length);
+      return !rest || /^[\s\p{P}\p{S}]/u.test(rest) || rest === comparable(rule.outputs[i].title);
+    }) : [];
+    return {anonymous,shared,prefixed};
+  }
+
   function filenames(rule, info) {
     const names = new Set();
     return rule.outputs.map((o, index) => {
@@ -231,5 +262,5 @@
     return { missing:[...missing], outputs:missing.size ? [] : outputs, subject };
   }
 
-  globalThis.JQL = { example, custom, fields, filenames, plan, serialize, decodeList, changes, listCode, fileListCode, sharedRequirement };
+  globalThis.JQL = { example, custom, fields, filenames, plan, serialize, decodeList, changes, listCode, fileListCode, sharedRequirement, identityReview };
 })();
