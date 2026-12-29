@@ -6,7 +6,9 @@
 
 JiaQile is designed for groups preparing repeated submissions, such as club registrations and competition reviews. It needs no account or server. The app has no upload or analytics features. The interface is in Simplified Chinese. The steps below give the exact button labels.
 
-**[Download the app](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.3/JiaQile-0.2.0-rc.3.html)** · [Guided trial ZIP](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.3/JiaQile-0.2.0-rc.3-trial.zip) · [Offline folder ZIP](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.3/JiaQile-0.2.0-rc.3-offline.zip) · [v0.2.0-rc.3 prerelease & checksums](https://github.com/sui-ni2/JiaQile/releases/tag/v0.2.0-rc.3)
+**[Download the app](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.4/JiaQile-0.2.0-rc.4.html)** · [Guided trial ZIP](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.4/JiaQile-0.2.0-rc.4-trial.zip) · [Offline folder ZIP](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.4/JiaQile-0.2.0-rc.4-offline.zip) · [v0.2.0-rc.4 prerelease & checksums](https://github.com/sui-ni2/JiaQile/releases/tag/v0.2.0-rc.4)
+
+**Upgrading from rc.3**  The old reader shows the code computed from the text. The filename may still refer to a different revision. Check the text against the latest notice. After editing a saved list, export it again and update the instructions.
 
 **Upgrading from rc.2** — Check for old filenames if you switched back to individual naming after changing teams. Use 清空材料 (Clear materials) between batches, then select files and name them again. A required item also appears in matching optional positions. Review the saved PDFs before submitting.
 
@@ -40,7 +42,7 @@ The optional award certificate was skipped. Click 清空材料 (Clear materials)
 
 ### If someone sent you a checklist
 
-**Check the latest notice.** The downloads above are rc.3. An edited text file can still have another revision's name. Compare the code on screen with the notice and check the required items and order. The rc.4 source here shows the text if a code in JiaQile's suggested filename disagrees with it. Choose 另选清单 to pick another file. Escape keeps the current selections and pauses generation and sharing. Choose 已核对，使用正文 only if the displayed text matches the notice. Check other filenames, pasted text and lists without codes line by line.
+**Check the latest notice.** An edited text file can still have another revision's name. Compare the code on screen with the notice and check the required items and order. If a code in the suggested filename disagrees with the text, rc.4 shows both codes and the checklist before import. Choose 另选清单 to pick another file. Escape keeps the current selections and pauses generation and sharing. Choose 已核对，使用正文 only if the displayed text matches the notice. Check other filenames, pasted text and lists without codes line by line.
 
 1. Click 打开清单 (Open checklist) to load their `.txt`. For pasted text, click 编辑清单 (Edit checklist) and then 应用清单 (Apply).
 2. Click 选择 PDF (Choose PDF) or drop one ordinary PDF on each row. You may omit an item if it is optional in every group. The checklist determines page order, regardless of selection order.

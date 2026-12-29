@@ -6,7 +6,9 @@
 
 适合社团报名、竞赛资格复核、申请材料等重复收件场景。无账号、无上传、无遥测，可断网使用。界面为简体中文。
 
-**[直接下载单文件版](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.3/JiaQile-0.2.0-rc.3.html)** · [自助试用包](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.3/JiaQile-0.2.0-rc.3-trial.zip) · [完整离线包](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.3/JiaQile-0.2.0-rc.3-offline.zip) · [预发布版 v0.2.0-rc.3 与校验值](https://github.com/sui-ni2/JiaQile/releases/tag/v0.2.0-rc.3)
+**[直接下载单文件版](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.4/JiaQile-0.2.0-rc.4.html)** · [自助试用包](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.4/JiaQile-0.2.0-rc.4-trial.zip) · [完整离线包](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.4/JiaQile-0.2.0-rc.4-offline.zip) · [预发布版 v0.2.0-rc.4 与校验值](https://github.com/sui-ni2/JiaQile/releases/tag/v0.2.0-rc.4)
+
+**从 rc.3 更新**　旧版只显示正文码。文件名里的码可能来自另一版，补件时请核对通知和清单正文。改写后请重新导出并更新转发说明。
 
 **从 rc.2 更新**　若换队后曾切回「逐份命名」，请检查旧队名是否出现在新成品上。换批先点「清空材料」，再选件和命名。一个组必交的材料也会放入其他组的同名选填处。提交前请打开实际文件核对。
 
@@ -38,7 +40,7 @@
 
 ### 收到别人的清单
 
-**先核对最新通知。** 上方下载是 rc.3。若有人手动改过清单，文件名可能仍带另一版的码。请用页面显示的清单码与通知比对，核对必交项和顺序。此处 rc.4 源码打开带码的标准下载名时，会在两码不符时显示正文。拿不准就点「另选清单」。按 Esc 会保留选件并暂停生成和分享。确认正文符合通知后，才选「已核对，使用正文」。普通自命名文本、粘贴和无法显示码的环境请逐行核对。
+**先核对最新通知。** 若有人手动改过清单，文件名可能仍带另一版的码。请用页面显示的清单码与通知比对，核对必交项和顺序。rc.4 打开带码的标准下载名时，若两码不一致，会先显示两个码和清单正文。拿不准就点「另选清单」。按 Esc 会保留选件并暂停生成和分享。确认正文符合通知后，才选「已核对，使用正文」。普通自命名文本、粘贴和无法显示码的环境请逐行核对。
 
 1. 点「打开清单」选择对方的 `.txt`。收到的是文字时，点「编辑清单」，粘贴后点「应用清单」。
 2. 每项选一个普通 PDF，或把文件拖到对应行。所有组均可选的项目可以留空。选择的先后不影响成品顺序。
