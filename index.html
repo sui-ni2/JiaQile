@@ -109,7 +109,8 @@
               <label for="name" id="nameLabel">文件名前缀</label>
               <button id="rename" class="quiet">逐份命名</button>
             </div>
-            <input type="text" autocomplete="off" id="name" maxlength="50" placeholder="如队名或报名编号" spellcheck="false">
+            <input type="text" autocomplete="off" id="name" maxlength="50" placeholder="如队名或报名编号" spellcheck="false" aria-describedby="prefixTip">
+            <p id="prefixTip" role="status"></p>
             <div id="names" hidden></div>
             <p id="nameError" role="alert"></p>
           </div>
@@ -125,7 +126,7 @@
         <div class="privacy"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><div><strong>文件只在本机处理</strong><p>无需登录，不上传、不代交。关闭页面后请重新选件。</p></div></div>
       </aside>
     </div>
-    <footer><span>单件 ≤ 30 MiB，每批 ≤ 80 MiB、300 页，重复使用按次数计。</span><span>请保留原件，下载后逐页检查。</span><span id="appVersion">交齐了 0.2.0-rc.2</span></footer>
+    <footer><span>单件 ≤ 30 MiB，每批 ≤ 80 MiB、300 页，重复使用按次数计。</span><span>请保留原件，下载后逐页检查。</span><span id="appVersion">交齐了 0.2.0-rc.3</span></footer>
   </div>
 </main>
 <dialog id="review" aria-labelledby="reviewTitle" aria-describedby="reviewSummary reviewLoss">
@@ -143,6 +144,11 @@
   <h2 id="shareTitle">分享空白清单</h2>
   <p>将下载下面的纯文本。请去掉其中的姓名、编号和私人信息。前缀、单独设置的文件名和材料不会自动加入。</p>
   <pre id="shareText"></pre>
+  <div id="sharedWarning" class="notice" hidden>
+    <strong>核对同名材料</strong>
+    <ul id="sharedRows"></ul>
+    某组不需要这份材料，就从该组删除这一行。不同版本请分开命名，例如「作品原件」与「匿名作品」。
+  </div>
   <p class="notice" id="legacyWarning" hidden>这份清单有以【…】或［…］结尾的必交项，rc.1 无法导入。请提醒同伴使用 rc.2 或更新版。若仍需兼容旧版，可在所有组统一改用圆括号，再检查同名共用关系。</p>
   <p>只发空白 .txt。可将下方说明一起转发，另附适用批次和最新通知。</p>
   <p id="handoff"></p>
@@ -160,7 +166,9 @@
   <h3>收到别人的清单</h3>
   <p>打开 UTF-8 的 .txt 或在「编辑清单」粘贴文字并应用。选件顺序不限，按清单排序。填前缀或逐份命名，生成后分别下载并对照原通知逐页核对。重复下载时浏览器可能加上 (1)，请核对最终文件名。</p>
   <h3>给大家制作一份</h3>
-  <p>编辑示例，按所需顺序列材料。最多 8 组、共 40 项，每组至少一项必交。完全同名项会自动复用。点「分享空白清单」预览后下载，只转发 .txt。</p>
+  <p>编辑示例，按所需顺序列材料。最多 8 组、共 40 项，每组至少一项必交。同名材料在任一组必交时，会放进所有同名位置，包括选填处。点「分享空白清单」预览后下载，只转发 .txt。</p>
+  <h3>换人或换批</h3>
+  <p>先点「清空材料」，再选件和命名。改前缀不会更换材料。切回逐份命名时，同一前缀保留手动改名，新前缀按组名重新命名。</p>
   <h3>收到补件通知</h3>
   <p>在原页面打开修订清单，可查看变更。换页后请用清单码对照最新通知，未显示时逐行核对。码只反映清单文字，不能判断新旧、真伪或文件内容。请分开保存两轮同名成品。导入失败时先重新打开正确的 .txt。</p>
   <h3>隐私和文件限制</h3>

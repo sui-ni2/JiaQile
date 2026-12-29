@@ -14,5 +14,9 @@ Use public links or mark the example as fictional. Do not upload originals, pers
 - 预期顺序、文件名及人工确认事项／Order, names and items to verify manually
 - 尚未核实的解释／Unconfirmed interpretations
 
-如果涉及补件，可只提供两段最小虚构文本，说明哪一项变成必交、顺序怎么变、哪份成品应保持不变。请勿提供实际的清单码。
-For a revision, two short fictional lists are enough. Describe any new requirement, order change and unchanged output. Omit real checklist codes.
+若只改一项，上面的字段可跳过。用虚构文本写下以下几项即可。请勿附清单码、文件或截图。
+For a single revision, skip the fields above. Use fictional text only. Omit codes, files and screenshots.
+
+- 练习、实际使用或自动测试，所用版本／Practice, actual use or automation, and version
+- 改了哪一行，在哪一组，必交或选填／Changed line, group, required or optional
+- 预期与实际的材料名、顺序和页数，哪一份应保留共用页／Expected and actual names, order, page counts and which output should retain shared pages

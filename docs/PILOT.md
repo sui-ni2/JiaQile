@@ -4,6 +4,8 @@
 
 ## 默认从自助试用开始
 
+**换队与共用项**　rc.2 中，逐份改名后换统一前缀再切回，可能恢复旧队名。换批请先「清空材料」，再选件和命名。若同名项在任一组必交，即使另一组写着「跳过」，生成时也会加入。rc.3 的源码构建修正了命名和预览，仍须核对实际成品。
+
 **补件核对**　如果之前使用 rc.1 时导入或添加选填件失败，请先用 rc.2 打开正确清单并重新选件。补件时在原页面核对新增必交和顺序。同一批补件与下一批主动复用分开记录。
 
 完整解压 [JiaQile 试用包](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.2/JiaQile-0.2.0-rc.2-trial.zip) 到新文件夹。无需安装、注册或提供任何联系方式。也可以跳过练习，直接使用单文件应用。
@@ -53,5 +55,7 @@
 - **每月**　复核模板来源、过期标识、依赖公告和维护负担。只在得到同意后发布无法识别个人的汇总。若无人复用，说明情况并重新检查[定位](RESEARCH.md)。不在应用内加跟踪。
 
 ## English
+
+In rc.2, returning to individual names after changing the prefix can restore a previous team’s name. Clear materials with 清空材料 before changing batches. A required item appears in every matching position even when the rc.2 preview says it will be skipped. The rc.3 source corrects naming and preview behavior. Verify the saved files.
 
 The linked rc.2 trial is optional. Stop and recheck selections if an import or optional file failed. In the rc.2 build, stay in the same tab for a revision, check the change from optional to required and reselect the inputs. Keep the two rounds in separate folders. A correction in one batch and a fresh decision to reuse the tool for a later batch are different observations. Record each only if voluntarily reported.

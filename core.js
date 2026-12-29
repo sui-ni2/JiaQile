@@ -100,21 +100,41 @@
     return after.filter(item=>before.includes(item)).some((item,i)=>item !== oldOrder[i]);
   }
 
+  // A single selected file is included at every occurrence of its key.
+  // Describe mixed requirements without changing the exported blank list.
+  function sharedRequirement(field) {
+    if (field.optional || !field.optionalGroups.length) return '';
+    const required = field.groups.filter(g=>!field.optionalGroups.includes(g));
+    return '「'+field.label+'」在「'+required.join('」「')+'」必交，在「'+
+      field.optionalGroups.join('」「')+'」虽为选填，也会同步加入。';
+  }
+
   function changes(previous, next) {
     const byKey = items=>new Map(items.map(item=>[item.key,item]));
     const before = byKey(fields([previous],{})), after = byKey(fields([next],{}));
     const addedRequired = [], promoted = [], removed = [], reordered = [], details = [];
-    for (const {key,label,optional} of after.values()) {
-      if (optional) continue;
-      if (!before.has(key)) addedRequired.push(label);
-      else if (before.get(key).optional) promoted.push(label);
+    const alsoIncluded = [], nowOptional = [], reminders = [];
+    for (const field of after.values()) {
+      const {key,label,optional,optionalGroups} = field;
+      const old = before.get(key);
+      if (optional) {
+        if (old && !old.optional) nowOptional.push(label);
+        continue;
+      }
+      if (!old) addedRequired.push(label);
+      else if (old.optional) promoted.push(label);
+      if (optionalGroups.some(g=>!old || old.optional || !old.optionalGroups.includes(g))) {
+        alsoIncluded.push(label);
+        reminders.push(sharedRequirement(field));
+      }
     }
     for (const {key,label} of before.values()) if (!after.has(key)) removed.push(label);
     const oldGroups = new Map(previous.outputs.map(group=>[group.title,group]));
     const titles = next.outputs.map(group=>group.title);
     if (orderChanged([...oldGroups.keys()],titles)) details.push('分组顺序调整为 '+titles.join(' → '));
     for (const {title,items} of next.outputs) {
-      const labels = items.map(item=>item.label+(item.optional ? '（可选）' : '')).join(' → ');
+      const labels = items.map(item=>item.label + (!item.optional ? '' :
+        after.get(item.key).optional ? '（可选）' : '（选填，同步加入）')).join(' → ');
       if (!oldGroups.has(title)) {
         details.push('新增分组「'+title+'」 · '+labels);
         continue;
@@ -134,8 +154,19 @@
         details.push(title+' · 顺序调整为 '+labels);
       }
     }
-    for (const title of oldGroups.keys()) if (!titles.includes(title)) details.push('移除分组「'+title+'」');
-    return {addedRequired,promoted,removed,reordered,details};
+    // The summary can collapse long lists to a count. Keep the members
+    // visible even when removing an entire group is the only edit.
+    for (const [title,group] of oldGroups) if (!titles.includes(title)) {
+      const members = group.items.map(({key,label})=>{
+        const current = after.get(key);
+        if (!current) return label+'（未列出）';
+        if (!current.optional) return label+'（其他组仍必交）';
+        return label+(before.get(key).optional ? '（仍可选）' : '（现可不选）');
+      });
+      details.push('移除分组「'+title+'」 · '+members.join('、'));
+    }
+    details.push(...reminders);
+    return {addedRequired,promoted,removed,reordered,alsoIncluded,nowOptional,details};
   }
 
   function fields(rules, options) {
@@ -193,5 +224,5 @@
     return { missing:[...missing], outputs:missing.size ? [] : outputs, subject };
   }
 
-  globalThis.JQL = { example, custom, fields, filenames, plan, serialize, decodeList, changes, listCode };
+  globalThis.JQL = { example, custom, fields, filenames, plan, serialize, decodeList, changes, listCode, sharedRequirement };
 })();

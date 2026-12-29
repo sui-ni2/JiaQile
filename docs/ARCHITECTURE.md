@@ -31,6 +31,8 @@
 - 以 `serialize(custom(text))` 的 UTF-8 字节计算 SHA-256，取前 5 字节大写十六进制，中间加短横。正文不含末尾换行，下载名为 `交齐了-空白清单-XXXXX-XXXXX.txt`。不可用时回退到无代码的空白清单名，按正文核对。码不参与判定清单相同、较新、可信或合格。
 - 若规范化后的某行以 `】` 或 `］` 结束，该行是带尾注的必交项。标准组名结尾为半角 `]`，选填项结尾为 `?`。rc.1 会把这种必交项当成残缺的标题。分享预览提示更新，并在建议文件名的「空白清单」后加 `-请用rc.2或新版`。不自动改变原文，以免把原本不同的标签合并成同一个共用项。
 - 只比较当前页面前后两份要求。按规范化后的精确组名和材料名匹配，更名按移除和新增呈现。仅比较双方都保留的条目相对次序。整体必交变化对同名项去重，各组变化保留各自的可选性。
+- 清单内一项在任一组必交，所有同名位置都会包含它。变更、预览和分享按合并后的必交状态解释选填位置。删组详情保留成员及其去向，便于核对摘要中折叠的名称。
+- 逐份改名与去掉两端空白并做 NFC 规范化的前缀绑定。临时输入后撤销、取消生成或生成失败不丢旧改名。采用不同前缀切回逐份命名或成功生成时，清除旧改名。改名不清除选件。用弱引用集合比较上次生成与当前选件，数量只说明同一个选件对象仍在使用。重新选择同一磁盘文件不能据此判定是否同一内容。
 - 选件、命名或尚未下载的自制清单受到替换影响时先预览。应用新要求或明确换批会清空选件、命名和旧链接。重导相同内容或贴入等价格式也要决定是否重选。失败后暂停生成和分享，重试或明确选择原清单才恢复。只清空材料不会解除暂停。
 
 ### 边界与测试入口
@@ -43,6 +45,8 @@
 | 发布与练习材料 | [白名单和 CSP](../tests/release.test.cjs)、[试用包](../tests/pilot.test.cjs) |
 
 ## English summary
+
+Individual edits belong to a trimmed, NFC-normalized prefix. Switching to individual names or completing a successful build with another prefix discards those edits. A weak set counts unchanged selections after a name edit. Reselecting a file from disk can give a new object even if the bytes are unchanged. The reminder makes no claim about identity or batch. Mixed required and optional positions share one file. Group removal details list affected labels.
 
 The runtime is a local HTML page with classic scripts and no server. `core.js` parses plain text and resolves the plan. `app.js` holds file selections and invalidates asynchronous results on changes. `pdf.js` checks all assignments before reading, snapshots shared input once per batch, counts every use, copies whole pages and reports inclusive page ranges. Results only appear after the batch succeeds. Historical schools are independent eligibility units. A custom checklist requires all mandatory items.
 

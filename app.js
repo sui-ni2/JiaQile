@@ -27,6 +27,8 @@
   const urls = [];
   const nameInputs = [];
   const manualNames = new Map();
+  let manualPrefix = '';
+  let lastInputs = new WeakSet(), renamed = false;
   let historyMode = false, individual = false, editing = false;
   let simulation = false, localDraft = false;
   let draft = JQL.example;
@@ -75,7 +77,7 @@
     plans = [];
   }
 
-  function renderRule(rule, data, names) {
+  function renderRule(rule, data, names, requiredKeys) {
     const panel = make('div', '', 'result');
     const plan = JQL.plan(rule, data, files);
     plans.push(...plan.outputs);
@@ -93,8 +95,13 @@
         if (item.when && !data[item.when]) continue;
         if (order.children.length) order.append(make('span',' → ','arrow'));
         const selected = files.has(item.key);
-        order.append(make('span',item.label + (!selected && item.optional ? '（跳过）' : ''),
-          selected ? 'included' : 'pending'));
+        const failed = failedChanges.has(item.key);
+        let note = '';
+        if (failed) note = selected ? '（更换失败）' : '（未添加）';
+        else if (!rule.historical && item.optional && requiredKeys.has(item.key)) {
+          note = '（其他组必交，同步加入）';
+        } else if (item.optional && !selected) note = '（跳过）';
+        order.append(make('span',item.label + note,failed ? 'failed' : selected ? 'included' : 'pending'));
       }
       group.append(title,order);
       panel.append(group);
@@ -122,11 +129,13 @@
       // Do not carry a sample identity into a real batch, even after replacements.
       simulation = false;
       $('name').value = '';
-      manualNames.clear();
+      forgetNames();
       namingMode(false);
     }
     const data = info();
+    showPrefixTip();
     const required = fields().filter(item => !item.optional);
+    const requiredKeys = new Set(required.map(item=>item.key));
     const missing = required.filter(item => !files.has(item.key));
     const count = rules.reduce((n, rule) => n + rule.outputs.length, 0);
     $('status').replaceChildren();
@@ -147,7 +156,7 @@
     const hasName = individual || !!data.name;
     if (!hasName) data.name = '前缀';
     try {
-      for (const rule of rules) renderRule(rule, data, JQL.filenames(rule, data));
+      for (const rule of rules) renderRule(rule, data, JQL.filenames(rule, data), requiredKeys);
     } catch (error) {
       $('nameError').textContent = error.message;
       if (!individual) $('name').setAttribute('aria-invalid','true');
@@ -288,6 +297,26 @@
   document.addEventListener('dragover',event => event.preventDefault());
   document.addEventListener('drop',event => event.preventDefault());
 
+  // Let users undo a partial prefix edit, including an IME composition. Once
+  // they use a different prefix, the old per-output names must not reappear.
+  const prefixValue = () => $('name').value.trim().normalize('NFC');
+  const prefixChanged = () => manualNames.size > 0 && prefixValue() !== manualPrefix;
+  function forgetNames() {
+    manualNames.clear();
+    manualPrefix = '';
+  }
+  function showPrefixTip() {
+    const tip = $('prefixTip');
+    // Compare selection objects only. Never keep a list of local paths or
+    // retain a removed file for this reminder.
+    const kept = renamed ? [...files.values()].filter(file=>lastInputs.has(file)).length : 0;
+    let message = kept ? kept+' 项仍沿用上次生成时的选件。换批请先清空材料。' : '';
+    if (!individual && manualNames.size) {
+      message += prefixChanged() ? '使用新前缀生成成功或切回逐份命名时，将清除旧的逐份名称。' :
+        '同一前缀切回逐份命名可保留改名。';
+    }
+    if (tip.textContent !== message) tip.textContent = message;
+  }
   function namingMode(split) {
     individual = split;
     $('name').hidden = $('nameLabel').hidden = split;
@@ -296,7 +325,8 @@
     $('names').replaceChildren();
     nameInputs.length = 0;
     if (!split) return;
-    const prefix = $('name').value.trim();
+    if (prefixChanged()) forgetNames();
+    manualPrefix = prefixValue();
     rules[0].outputs.forEach(({title}, index) => {
       const input = make('input');
       input.type = 'text';
@@ -304,10 +334,13 @@
       input.maxLength = 114;
       input.autocomplete = 'off';
       input.spellcheck = false;
-      input.value = manualNames.get(index) ?? (prefix ? prefix + '-' + title : title);
+      const defaultName = manualPrefix ? manualPrefix + '-' + title : title;
+      input.value = manualNames.get(index) ?? defaultName;
       input.oninput = () => {
         if (nameInputs[index] !== input || $('naming').inert || proposed) return;
-        manualNames.set(index,input.value);
+        if (input.value === defaultName) manualNames.delete(index);
+        else manualNames.set(index,input.value);
+        renamed = true;
         update();
       };
       const label = make('label','第 ' + (index + 1) + ' 份 · ' + title + '（自动加 .pdf）');
@@ -318,8 +351,11 @@
   }
   function clearSelections() {
     files.clear();
+    lastInputs = new WeakSet();
+    renamed = false;
     failedChanges.clear();
-    manualNames.clear();
+    forgetNames();
+    $('prefixTip').textContent = '';
     simulation = false;
     $('name').value = '';
     $('exception').checked = $('phd').checked = false;
@@ -368,6 +404,8 @@
     return [
       diff.addedRequired.length && '新增必交 '+brief(diff.addedRequired),
       diff.promoted.length && '改为必交 '+brief(diff.promoted),
+      diff.nowOptional.length && '现可不选 '+brief(diff.nowOptional),
+      diff.alsoIncluded.length && '选填组仍会同步加入 '+brief(diff.alsoIncluded),
       diff.reordered.length && '顺序调整 '+brief(diff.reordered),
       diff.removed.length && '这份清单未列出 '+brief(diff.removed)
     ].filter(Boolean).join(' · ') || '请核对各组的材料和选填要求。';
@@ -474,7 +512,9 @@
   $('custom').onclick = () => switchMode(false);
   $('schools').onclick = () => switchMode(true);
   $('name').oninput = () => {
-    if (!$('naming').inert && !proposed) update();
+    if ($('naming').inert || proposed) return;
+    renamed = true;
+    update();
   };
   $('rename').onclick = () => {
     namingMode(!individual);
@@ -535,15 +575,19 @@
   const needsNewReader = text => /[】］]$/mu.test(text);
   function showHandoff() {
     const check = currentCode ? '核对清单码 '+currentCode : '逐行核对清单';
-    $('handoff').textContent = '在电脑上用交齐了 0.2.0-rc.2 或更新版，点「打开清单」选择随附的 .txt，'+check+
-      '。导入报错请勿生成，rc.1 可能沿用旧要求。按最新通知准备 '+rules[0].outputs.length+
-      ' 份 PDF，提交前逐页检查。工具下载 https://github.com/sui-ni2/JiaQile';
+    $('handoff').textContent = '在电脑上用'+$('appVersion').textContent+' 或更新版，点「打开清单」选择随附的 .txt，'+check+
+      '。同名项在任一组必交，选填处也会加入。rc.2 的预览可能显示跳过。'+
+      '导入报错请勿生成，rc.1 可能沿用旧要求。按最新通知准备 '+rules[0].outputs.length+
+      ' 份 PDF。换批先清空材料，提交前核对文件名和每一页。工具下载 https://github.com/sui-ni2/JiaQile';
   }
   $('save').onclick = () => {
     if ($('save').disabled || historyMode || editing) return;
     pendingList = JQL.serialize(rules[0]);
     shareRound++;
     $('shareText').textContent = pendingList;
+    const reminders = fields().map(JQL.sharedRequirement).filter(Boolean);
+    $('sharedRows').replaceChildren(...reminders.map(line=>make('li',line)));
+    $('sharedWarning').hidden = !reminders.length;
     $('legacyWarning').hidden = !needsNewReader(pendingList);
     showHandoff();
     $('copyStatus').textContent = '只复制上方说明。系统剪贴板可能同步。';
@@ -580,6 +624,8 @@
     shareRound++;
     pendingList = '';
     $('shareText').textContent = '';
+    $('sharedRows').replaceChildren();
+    $('sharedWarning').hidden = true;
     $('legacyWarning').hidden = true;
     $('handoff').textContent = '';
     $('copyStatus').textContent = '';
@@ -668,7 +714,7 @@
       if (turn !== revision) return;
       files.clear();
       failedChanges.clear();
-      manualNames.clear();
+      forgetNames();
       simulation = true;
       for (const [key,value] of generated) { samples.add(value); files.set(key,value); }
       if (!historyMode) {
@@ -706,6 +752,10 @@
   }
 
   function downloads(results) {
+    lastInputs = historyMode || simulation ? new WeakSet() : new WeakSet(files.values());
+    renamed = false;
+    if (!individual && prefixChanged()) forgetNames();
+    showPrefixTip();
     const labels = new Map(fields().map(item => [item.key,item.label]));
     const links = [];
     for (const result of results) {

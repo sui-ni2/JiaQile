@@ -8,7 +8,7 @@ JiaQile is designed for groups preparing repeated submissions, such as club regi
 
 **[Download the app](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.2/JiaQile-0.2.0-rc.2.html)** · [Guided trial ZIP](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.2/JiaQile-0.2.0-rc.2-trial.zip) · [Offline folder ZIP](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.2/JiaQile-0.2.0-rc.2-offline.zip) · [v0.2.0-rc.2 prerelease & checksums](https://github.com/sui-ni2/JiaQile/releases/tag/v0.2.0-rc.2)
 
-**Upgrading from rc.1** — If importing or selecting an optional item failed, reopen the correct checklist in rc.2 and select the inputs again. Keep the two rounds separate and check each page before submitting.
+**Click 清空材料 (Clear materials) before switching teams.** The downloads above are rc.2. Switching back to individual names after changing the prefix may restore a previous team's filename. Check the contents and names of saved files. A required file also goes into every matching optional position, even when the preview says 跳过 (skipped) before selection. The rc.3 source fixes both issues.
 
 ![The practice run shows three required items and two PDFs. Enrollment appears on page 2 of the first output and page 1 of the second.](docs/images/practice.png)
 
@@ -41,15 +41,15 @@ The optional award certificate was skipped. Click 清空材料 (Clear materials)
 ### If someone sent you a checklist
 
 1. Click 打开清单 (Open checklist) to load their `.txt`. For pasted text, click 编辑清单 (Edit checklist) and then 应用清单 (Apply).
-2. Click 选择 PDF (Choose PDF) or drop one ordinary PDF on each row. 可选 means optional. The checklist determines page order, regardless of selection order.
-3. Enter a prefix in 文件名前缀. To match a different naming convention, choose 逐份命名 (Name files individually). Both settings stay on your device.
+2. Click 选择 PDF (Choose PDF) or drop one ordinary PDF on each row. You may omit an item if it is optional in every group. The checklist determines page order, regardless of selection order.
+3. Enter a prefix in 文件名前缀. Choose 逐份命名 (Name files individually) for custom names. Changing the prefix keeps the selected files. In rc.3, returning with the same prefix preserves individual edits. A new prefix rebuilds names from group titles. Successfully generating with a new prefix also clears old edits.
 4. Review, generate and download each file. Open the latest copy and verify actual names, sizes, readability, page ranges, versions and signatures. Browsers may append `(1)` to repeated downloads. You submit the files yourself.
 
 ### When the requirements change
 
-[See the revision screen](docs/images/revision.png) · [Contribute using two fictional lists](CONTRIBUTING.md)
+[See the revision screen](docs/images/revision.png) · [Check which page a single question mark removes](CONTRIBUTING.md)
 
-Open the replacement in **the same tab**. Compare the current and proposed codes with the latest notice. Choose 应用并重选 (Apply and reselect) when changing batches, even if the text is identical. Cancel to retain the original list. A failed import pauses generation and sharing. Retry, or choose 继续使用原清单 only when the previous requirements still apply.
+Open the replacement in **the same tab**. With your own files or names, compare the codes with the latest notice and choose 应用并重选 (Apply and reselect). With only the default samples, a change may take effect immediately. Click 用模拟文件试跑 again. Clear materials and reselect for a new batch, even if the text is identical. Retry a failed import, or choose 继续使用原清单 only if the old list still applies.
 
 | Fictional exercise | [First checklist](examples/competition.txt) | [Revised checklist](examples/competition-revised.txt) |
 | --- | --- | --- |
@@ -76,7 +76,7 @@ Declaration
 ```
 
 - At least one item per group is required. Outputs default to `prefix-group.pdf`. All pages of each input are included in order. The app adds no cover, contents page or page numbers.
-- Matching labels mean one shared file. If an item is required in one group and optional in another, selecting it includes it in both. Use different labels for distinct versions, such as “Original work” and “Anonymous work”. JiaQile does not redact content.
+- Matching labels mean one shared file. If an item is required in one group and optional in another, selecting it includes it in both. Delete the entire line from a group that should omit it. Use different labels for distinct versions, such as “Original work” and “Anonymous work”. JiaQile does not redact content. The rc.3 sharing preview lists affected optional positions.
 - Click 分享空白清单 (Share blank checklist), review the text, then 下载清单 .txt (Download). Only forward the plain text. **Anything you type into headings and labels will be shared.** Keep personal information out. Give recipients the current notice and deadline separately. Announce corrections and withdraw outdated lists.
 - Optionally click 复制说明 before downloading. The note includes the steps, version guidance, project URL, number of outputs and available checklist code. It omits labels, selections, paths and prefixes. Attach the blank file yourself. Nothing is sent automatically. Clipboards may sync.
 - **Recipients on rc.1** cannot import required items ending in a qualifier such as 【盖章】 or ［附页］. The rc.2 share dialog flags such lists and includes a version reminder in the suggested filename. Ask recipients to update. For compatibility, use parentheses for these suffixes in every group, review which items are shared and send the revised list and code.

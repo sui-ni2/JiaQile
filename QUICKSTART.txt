@@ -10,11 +10,15 @@
 
 收到清单
 点「打开清单」选择 .txt。也可在「编辑清单」粘贴内容并应用。
-逐项选择自己的普通 PDF，可选项可以跳过。填写文件名前缀，核对顺序，再生成。
+逐项选择自己的普通 PDF。填写文件名前缀，核对顺序，再生成。
+同名项在任一组必交，会放入所有同名位置，包括选填处。各组都可选时，留空才会全部跳过。
 下载每一份并打开，核对内容、页数、大小、签章与最终文件名，自己提交。
 
 补件或换批次
-在原页面打开新清单，核对新增必交、改为必交和顺序调整。点「应用并重选」，重新选件和命名。
+换批或换人请先点「清空材料」。改前缀不会更换材料。切回逐份命名时，同一前缀保留改名，
+新前缀按组名重新命名。用新前缀成功生成也会清除旧的逐份名称。
+在原页面打开新清单，核对新增必交、选填变化和顺序调整。若提示，点「应用并重选」。
+仅用模拟件练习时，新清单可直接生效。按当前要求重新选件和命名。
 导入失败先重试。只有确认原清单仍适用才点「继续使用原清单」。选填件未添加时请重选或明确跳过。
 清单码只反映整理要求，不能判断批次、新旧或文件内容。请与最新通知核对，无清单码时逐行核对。
 清单码在空白清单文件名和页面上。两轮成品可能同名，请分开存放，勿交旧版。
@@ -40,10 +44,15 @@ The standalone HTML also works by itself. No account, server or installation is 
 The interface is in Chinese. Click 用模拟文件试跑 for synthetic files, generate and download
 both PDFs. Check SAMPLE 01/02 and 02/03. Click 清空材料 to clear selections before real use.
 Open a UTF-8 checklist with 打开清单 or paste it via 编辑清单. Supply one trusted ordinary PDF
-per item. 可选 means optional. Type a filename prefix, generate, download and verify every page.
+per item. A shared item required in any group also appears in every optional position with that label.
+Type a filename prefix, generate, download and verify every page.
+Clear materials with 清空材料 before switching teams. Changing the prefix keeps selected files.
+Returning to 逐份命名 keeps edits for the same prefix. Returning with a new prefix rebuilds the names.
+Successfully generating with a new prefix also clears the previous individual names.
 Only send the blank requirements .txt to peers. Do not enter identities in the checklist.
-For revisions, use the same tab to see new requirements and order changes. Choose 应用并重选
-to apply and reselect. Retry failed imports, or choose 继续使用原清单 only if the old list applies.
+For revisions, use the same tab. Choose 应用并重选 if prompted. With only sample files the change
+can apply immediately. Reselect for the current list. Retry a failed import, or choose 继续使用原清单
+only if the old list applies.
 Retry or explicitly skip a failed optional item. Compare 清单码 with the organizer's notice.
 This code cannot verify the batch, recency or PDF contents. If absent, compare line by line.
 Save each round in a separate folder as output names can repeat.

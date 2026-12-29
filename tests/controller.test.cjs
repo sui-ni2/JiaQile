@@ -19,6 +19,7 @@ class Element {
 }
 const nodes = new Map(Array.from(html.matchAll(/<(\w+)[^>]*\bid="([^"]+)"/g),m=>[m[2],new Element(m[1])]));
 const get = id=>nodes.get(id);
+get('appVersion').textContent='交齐了 '+require('../package.json').version;
 globalThis.document = {
   getElementById:get,createElement:tag=>new Element(tag),
   createElementNS:(_,tag)=>new Element(tag),addEventListener(){}
@@ -362,4 +363,209 @@ test('从页面缓存返回后，旧的清单、标签、命名与确认窗均�
   assert(!get('review').open);
   assert.equal(get('reviewRows').children.length,0);
   assert.equal(get('go').disabled,true);
+});
+
+async function syntheticItem(row,width) {
+  const doc=await PDFLib.PDFDocument.create({updateMetadata:false});
+  doc.addPage([width,530]);
+  selectItem(row,new File([await doc.save()],'模拟-'+width+'.pdf'));
+}
+function renameOutput(index,value) {
+  const input=get('names').children[2*index+1];
+  input.value=value;
+  input.oninput();
+}
+async function outputs() {
+  assert.equal(get('go').disabled,false);
+  await get('go').click();
+  return Promise.all(get('links').children.map(async block=>{
+    const link=block.children[0];
+    const doc=await PDFLib.PDFDocument.load(await urls.get(link.href).arrayBuffer());
+    return [link.download,doc.getPages().map(p=>p.getWidth())];
+  }));
+}
+
+test('换队后改第二份名，第一份不得带旧队名，文件内容与命名一起核实',async()=>{
+  await startList('[报名]\n报名表\n[复核]\n复核表');
+  setName('甲队');
+  await syntheticItem(0,300);
+  await syntheticItem(1,310);
+  get('rename').click();
+  renameOutput(0,'甲队-正式报名');
+  assert.deepEqual(await outputs(),[['甲队-正式报名.pdf',[300]],['甲队-复核.pdf',[310]]]);
+  get('rename').click();
+  setName('乙队');
+  await syntheticItem(0,450);
+  await syntheticItem(1,460);
+  assert.deepEqual(await outputs(),[['乙队-报名.pdf',[450]],['乙队-复核.pdf',[460]]]);
+  get('rename').click();
+  renameOutput(1,'乙队-复核资料');
+  assert.deepEqual(await outputs(),[['乙队-报名.pdf',[450]],['乙队-复核资料.pdf',[460]]]);
+  get('rename').click();
+  setName('甲队');
+  get('rename').click();
+  assert.deepEqual(get('names').children.filter(e=>e.tag==='input').map(e=>e.value),['甲队-报名','甲队-复核']);
+});
+
+test('未生成直接换前缀与还原默认名，临时输入后撤销不丢同前缀别名',async()=>{
+  await startList('[报名]\n报名表\n[复核]\n复核表');
+  setName('é队');
+  get('rename').click();
+  renameOutput(0,'保留');
+  renameOutput(1,'改后撤销');
+  renameOutput(1,'é队-复核');
+  get('rename').click();
+  setName('临时');
+  setName(' e\u0301队 ');
+  get('rename').click();
+  assert.equal(get('names').children[1].value,'保留');
+  get('rename').click();
+  setName('乙队');
+  get('rename').click();
+  assert.deepEqual(get('names').children.filter(e=>e.tag==='input').map(e=>e.value),['乙队-报名','乙队-复核']);
+  get('rename').click();
+  assert.equal(get('prefixTip').textContent,'');
+});
+
+test('新前缀生成成功后即使再填回旧前缀也不自动恢复别名',async()=>{
+  await startList('[报名]\n表');
+  await syntheticItem(0,305);
+  setName('甲队');
+  get('rename').click();
+  renameOutput(0,'上次的名称');
+  get('rename').click();
+  setName('乙队');
+  assert.deepEqual(await outputs(),[['乙队-报名.pdf',[305]]]);
+  setName('甲队');
+  get('rename').click();
+  assert.equal(get('names').children[1].value,'甲队-报名');
+});
+
+function previewItems(group) {
+  const order=get('status').children[0].children[group].children[1];
+  return order.children.filter(e=>e.className!=='arrow').map(e=>e.textContent);
+}
+
+test('选填处因其他组必交而同步加入，替换前、应用后与实际共用页相符',async()=>{
+  const base='[资格复核]\n参赛表\n在读证明\n[评审]\n作品\n在读证明';
+  await startList(base);
+  setName('合成组');
+  await loadList(base+'?');
+  assert(get('review').open);
+  const summary=get('reviewSummary').textContent;
+  const detail=get('reviewRows').children.map(row=>row.textContent).join('\n');
+  get('acceptList').click();
+  assert.match(previewItems(1)[1],/在读证明.*同步加入/);
+  assert.doesNotMatch(previewItems(1)[1],/跳过/);
+  assert.match(summary,/同步加入.*在读证明/);
+  assert.match(detail,/在读证明.*资格复核.*必交.*评审.*同步加入/);
+  assert.equal(get('changeSummary').textContent,summary);
+  await syntheticItem(0,471);
+  await syntheticItem(2,473);
+  setName('合成组');
+  assert(get('go').disabled);
+  await syntheticItem(1,472);
+  assert.deepEqual(await outputs(),[['合成组-资格复核.pdf',[471,472]],['合成组-评审.pdf',[473,472]]]);
+});
+
+test('全可选的共用项只有确实未选时才显示跳过，失败与明确跳过分开',async()=>{
+  await startList('[一]\n甲\n证?\n[二]\n乙\n证?');
+  for (const i of [0,1]) assert.equal(previewItems(i)[1],'证（跳过）');
+  selectItem(1,new File(['bad'],'bad.txt'));
+  for (const i of [0,1]) assert.match(previewItems(i)[1],/未添加/);
+  get('list').children[1].children[1].children[2].click();
+  for (const i of [0,1]) assert.equal(previewItems(i)[1],'证（跳过）');
+  await syntheticItem(1,480);
+  for (const i of [0,1]) assert.equal(previewItems(i)[1],'证');
+  selectItem(1,new File(['bad'],'bad.txt'));
+  for (const i of [0,1]) assert.match(previewItems(i)[1],/更换失败/);
+  assert(get('go').disabled);
+});
+
+test('分享前可核实同名项自动加入哪些组，说明和下载仍仅含规定内容',async()=>{
+  const mixed='[复核]\n证明\n\n[展示]\n作品\n证明?';
+  await startList(mixed);
+  setName('虚构前缀');
+  get('rename').click();
+  renameOutput(0,'测试别名');
+  await syntheticItem(0,409);
+  get('save').click();
+  assert.equal(get('sharedWarning').hidden,false);
+  assert.match(get('sharedRows').children[0].textContent,/证明.*复核.*必交.*展示.*同步加入/);
+  assert.doesNotMatch(get('handoff').textContent,/证明|复核|展示|作品|测试别名|虚构前缀|模拟-409/);
+  assert.equal(get('shareText').textContent,mixed);
+  get('downloadList').click();
+  assert.equal(await urls.get(lastDownload.href).text(),mixed);
+  assert(get('sharedWarning').hidden);
+  assert.equal(get('sharedRows').children.length,0);
+  await startList('[一]\n表\n证?\n[二]\n图\n证?');
+  get('save').click();
+  assert(get('sharedWarning').hidden);
+  get('closeShare').click();
+});
+
+test('统一前缀改名后只计仍在沿用的选件，正常改名不增加确认步骤',async()=>{
+  await startList('[报名]\n表\n证明\n[复核]\n证明');
+  setName('甲队');
+  await syntheticItem(0,320);
+  await syntheticItem(1,330);
+  await outputs();
+  setName('乙队');
+  assert.match(get('prefixTip').textContent,/2 项.*上次.*清空材料/);
+  assert(!get('go').disabled);
+  await syntheticItem(0,420);
+  assert.match(get('prefixTip').textContent,/1 项.*上次/);
+  await syntheticItem(1,430);
+  assert.equal(get('prefixTip').textContent,'');
+  assert.deepEqual(await outputs(),[['乙队-报名.pdf',[420,430]],['乙队-复核.pdf',[430]]]);
+  get('rename').click();
+  renameOutput(1,'自定义');
+  assert.match(get('prefixTip').textContent,/2 项.*上次/);
+  get('reset').click();
+  assert.equal(get('prefixTip').textContent,'');
+});
+
+test('只删整组导致四项降为选填和四项消失时，确认窗与应用后详情均可查到每个名称',async()=>{
+  const shared=['报名表','参赛承诺','培训记录','资格证明'];
+  const removed=['页一','页二','页三','页四'];
+  const next='[展示]\n作品\n'+shared.map(x=>x+'?').join('\n');
+  await startList('[资格复核]\n'+[...shared,...removed].join('\n')+'\n'+next);
+  setName('本地测试');
+  await loadList(next);
+  const before=get('reviewRows').children.map(row=>row.textContent).join('\n');
+  const summary=get('reviewSummary').textContent;
+  get('acceptList').click();
+  assert.match(summary,/现可不选 4 项（见详情）.*未列出 4 项（见详情）/);
+  assert.equal(get('changeRows').children.map(row=>row.textContent).join('\n'),before);
+  for (const label of shared) assert(before.includes(label+'（现可不选）'),label);
+  for (const label of removed) assert(before.includes(label+'（未列出）'),label);
+});
+
+test('说明采用界面版本并解释混合共用，仍不带具体标签',async()=>{
+  await startList('[复核]\n证明\n[展示]\n作品\n证明?');
+  get('save').click();
+  const note=get('handoff').textContent;
+  get('closeShare').click();
+  assert(note.includes('交齐了 '+require('../package.json').version));
+  assert.match(note,/同名.*必交.*选填/);
+  assert.doesNotMatch(note,/证明|复核|展示|作品/);
+});
+
+test('无需下载其他清单的贡献练习，参赛声明变为可选后只少复核末页',async()=>{
+  await startList(JQL.example);
+  const practice=async()=>{
+    await get('fill').click();
+    const files=await outputs();
+    const labels=get('links').children.map(block=>block.children[1].children.map(li=>li.children[1].textContent));
+    return {pages:files.map(([,sizes])=>sizes.length),labels};
+  };
+  assert.deepEqual(await practice(),{pages:[2,2],labels:[['报名表','在读证明'],['在读证明','参赛声明']]});
+  get('edit').click();
+  get('text').value+='?';
+  get('text').oninput();
+  get('apply').click();
+  assert(!get('review').open);
+  assert.equal(get('links').children.length,0);
+  assert.match(get('changeSummary').textContent,/现可不选.*参赛声明/);
+  assert.deepEqual(await practice(),{pages:[2,1],labels:[['报名表','在读证明'],['在读证明']]});
 });

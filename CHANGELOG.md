@@ -2,7 +2,16 @@
 
 各版本的文件与发布时间见 [GitHub Releases](https://github.com/sui-ni2/JiaQile/releases)。
 
-## 0.2.0-rc.2 · 补件核对 / Revision checks
+## 0.2.0-rc.3 · 换队命名与共用页 / Team names and shared pages
+
+- 修复切回逐份命名时带出旧队名的情况。使用新前缀切回逐份命名或成功生成会清除旧别名。改名时提示还有几项沿用上次选件，改前缀不会换文件。换批请先清空材料。
+- 当同名项在一组必交、另一组选填时，预览和分享窗口会说明哪些位置同步加入。未添加、更换失败与跳过分别显示。删组时列出受影响的材料。清单格式、选件规则和页序不变。
+- [只改一个问号的练习](CONTRIBUTING.md)可核对哪些页保留。增加换队文件名与内容、共用页去向和练习结果的下载回归。
+- Changing teams could bring back a previous team's individual filename. Switching to individual names or successfully generating under a new prefix now clears old edits. A reminder counts selections still in use after a rename. Clear materials before changing batches.
+- Previews and sharing explain when another group's requirement forces inclusion. Failed optional picks and replacements are distinct from skipped items. Removed groups list the affected materials. The format and output rules are unchanged.
+- The [one-character exercise](CONTRIBUTING.md) demonstrates which pages stay. Browser tests verify the actual names and page sequences for both teams and the exercise.
+
+## [0.2.0-rc.2](https://github.com/sui-ni2/JiaQile/releases/tag/v0.2.0-rc.2) · 补件核对 / Revision checks
 
 - 修复清单导入失败后改名仍能按旧要求生成的问题。暂停生成和分享，重试或明确恢复后继续。首次选填件失败须重选或明确跳过。拒绝有空白间隔的重复 PDF 后缀。
 - 预览新增必交、选填转必交、分组和顺序变化。保留原有纯文本格式，清单码可用于对照通知。同内容重导也能选择换批。另附可改写的[补件清单](examples/competition-revised.txt)。

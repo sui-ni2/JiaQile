@@ -102,7 +102,8 @@ test('补件按共用关系计算一次，插入新项与已有项目换序分�
   assert.deepEqual(diff.details,[
     '报名 · 新增「丙」必交，改为必交「奖项」，移除「旧件」',
     '报名 · 顺序调整为 乙 → 丙 → 甲 → 奖项',
-    '审核 · 新增「丙」必交'
+    '审核 · 新增「丙」必交',
+    '「奖项」在「报名」必交，在「审核」虽为选填，也会同步加入。'
   ]);
 });
 
@@ -120,6 +121,26 @@ test('跨组改为可选、迁移和增删整组，不把已有必交项误报�
   assert.match(diff.details.join('\n'),/乙组 · 改为可选「乙」，新增「移」必交/);
   assert.match(diff.details.join('\n'),/甲组 · 改为必交「乙」，新增「丁」可选，移除「移」/);
   assert.deepEqual(JQL.changes(a,custom(serialize(a))).details,[]);
+});
+
+test('区分本组改可选与整项可不选，跨组必交改变时也解释未改文字的去向',()=>{
+  const mixed=custom('[审核]\n表\n证明\n[展示]\n作品\n证明?');
+  const optional=custom('[审核]\n表\n证明?\n[展示]\n作品\n证明?');
+  const first=JQL.changes(optional,mixed);
+  assert.deepEqual(first.alsoIncluded,['证明']);
+  assert.deepEqual(first.nowOptional,[]);
+  assert.match(first.details.join('\n'),/证明.*审核.*必交.*展示.*同步加入/);
+  const second=JQL.changes(mixed,optional);
+  assert.deepEqual(second.alsoIncluded,[]);
+  assert.deepEqual(second.nowOptional,['证明']);
+  const dropped=JQL.changes(mixed,custom('[展示]\n作品\n证明?'));
+  assert.deepEqual(dropped.nowOptional,['证明']);
+  const unchanged=JQL.changes(mixed,custom(serialize(mixed)+'\n附录?'));
+  assert.deepEqual(unchanged.alsoIncluded,[]);
+  assert.deepEqual(unchanged.nowOptional,[]);
+  const fresh=JQL.changes(mixed,custom(serialize(mixed)+'\n[检查]\n说明\n证明?'));
+  assert.deepEqual(fresh.alsoIncluded,['证明']);
+  assert.match(fresh.details.join('\n'),/检查.*同步加入/);
 });
 
 test('核对码只用标准化空白清单，换行与括号等价，改顺序或选填状态则变化',async()=>{

@@ -1,5 +1,36 @@
 # 交齐了 · 本地验证
 
+## 0.2.0-rc.3 · 2026-12-29 北京时间
+
+对照 [rc.2 的公开下载件](https://github.com/sui-ni2/JiaQile/releases/tag/v0.2.0-rc.2)，以 [ef727ba](https://github.com/sui-ni2/JiaQile/commit/ef727bad8106f8057c5e96ad5b76b1668be3b4ee) 为源码基线。全部测试采用虚构材料。下列观察限于本地构建和对应测试环境，远端结果见 [GitHub Actions](https://github.com/sui-ni2/JiaQile/actions)。
+
+| 复现方法 | rc.2 | rc.3 本地核对 |
+| --- | --- | --- |
+| 用两组清单。甲队逐份改第一份名称，切回统一前缀，改乙队并替换全部选件。生成后切回逐份命名，只改第二份 | 第一份重新带甲队名，里面却是乙队的页。仅改一下再删回默认值也可触发 | 第一、二份均为乙队，独立重读验证两队的文件名、标记与页面。改名后逐项重选，沿用数从 3 降至 0 |
+| 在读证明在资格复核必交，在评审改为选填 | 预览显示「跳过」，实际两份都会加入 | 确认、预览和分享均说明同步加入。选一次，两份成品各有该页。导出文本保持不变 |
+| 选填件初次添加失败或替换失败 | 已阻止生成，预览仍可能显示跳过或原件 | 分别显示未添加、更换失败，直到重选、移除或明确跳过 |
+| 默认模拟示例，只给末行加问号 | 需要按清单标签核对变化 | [贡献练习](../CONTRIBUTING.md)实测 2+2 页变 2+1 页。报名表与共用证明保留，只有参赛声明消失 |
+
+Windows x64，Node.js 22.2.0 与 24.22.3 分别通过 76 项测试。核对 173 个打包模块和许可。Chromium 151.0.7922.34、Firefox 153.0、Chrome 159.0.8154.113、Edge 159.0.4402.78、Playwright WebKit 26.5 各测解压版、单文件和自助试用。WebKit 阻断 HTTP(S)，其他环境模拟离线。未观察到应用的外部请求。Edge 的内部下载界面另计。
+
+只计最后一轮。应用 10 组检查下载 190 份 PDF 共 600 页。pypdf 6.21.4 与 pypdfium2 5.13.0 读取并渲染全部页面，530 页匹配合成原件像素，70 页核对练习标记。Firefox PDF.js 另打开其中 14 份不同内容的文件共 43 页。80 次 axe 自动检查未发现所测规则的违规。试用包另有 20 份、65 页匹配，5 份固定选项反馈为脚本生成。未进行真人、真机手机或 Safari 验收。
+
+| 本地构建 | SHA-256 |
+| --- | --- |
+| `JiaQile-0.2.0-rc.3.html` | `09a6a1c15f08f218c36514388f9fd3ced3f1abc40495e52f98ade9519068ea52` |
+| `JiaQile-0.2.0-rc.3-offline.zip` | `504cceaf581963451670480e69cab4f4a9154fb1ca1cbc2dd4e9f8e571dc95ab` |
+| `JiaQile-0.2.0-rc.3-trial.zip` | `ff1d07b82691bbcfe1aab6283d46ef571f27cca0f8d517611adac33ed0441daa` |
+
+### English · rc.3
+
+With synthetic inputs on Windows, rc.2 could give a new team's PDF a previous team's individual filename. A mixed requirement could look skipped even though both outputs contained it. The rc.3 checks tie filenames to page markers and verify the review, preview and sharing states. A one-character exercise removes only the declaration page. Node 22.2 and 24 each passed 76 tests. Across the five engines and channels above, independent readers checked 190 app downloads (600 pages) and 20 trial PDFs (65 pages). Firefox reopened a subset. No external requests from the app were observed. WebKit used blocked HTTP(S). These checks provide no evidence of human usage, mobile hardware or Safari compatibility.
+
+## 公开下载复核 · rc.2
+
+2026-12-29，公开的 [rc.2](https://github.com/sui-ni2/JiaQile/releases/tag/v0.2.0-rc.2) 五项附件与审核件一致。未登录 Chrome 另下载源码 ZIP，59 个文件一致，重建得到相同附件。下列 rc.2 记录仍保留候选阶段的口径。公开结果可查[源码 CI](https://github.com/sui-ni2/JiaQile/actions/runs/52457870396)、[标签 CI](https://github.com/sui-ni2/JiaQile/actions/runs/52458142224)及[下载文档 CI](https://github.com/sui-ni2/JiaQile/actions/runs/52459029102)。
+
+The five public rc.2 assets matched the reviewed build. An anonymous Chrome session also downloaded the tagged source ZIP. Its 59 files matched and reproduced the same assets. The following rc.2 section retains the original candidate results.
+
 ## 0.2.0-rc.2 · 2026-12-29 北京时间
 
 在 Windows x64 10.0.26200 上，以公开提交 [81a270c](https://github.com/sui-ni2/JiaQile/commit/81a270ca3ace56f75c641ef05cf8169bd9c7e91a) 为改动前基线。以下只计本次候选版的最后一轮自动化回归。使用虚构资料，无人工参与者。远端结果需另查 [GitHub Actions](https://github.com/sui-ni2/JiaQile/actions)。

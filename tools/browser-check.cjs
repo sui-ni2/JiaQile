@@ -190,6 +190,8 @@ async function organizer(page,run) {
   const handoff = await page.innerText('#handoff');
   assert(handoff.includes(codeFor(example)) && !/私有前缀|专用文件名|模拟材料|\.pdf/i.test(handoff));
   assert.match(handoff,/rc\.2.*rc\.1/);
+  assert(handoff.includes('交齐了 '+version));
+  assert.match(handoff,/同名.*必交.*选填/);
   assert(await page.locator('#legacyWarning').isHidden());
   // Exercise both paths without ever reading or writing the system clipboard.
   await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{
@@ -529,6 +531,91 @@ async function longRevision(page,run) {
   run.checks.push('40 maximum-length replacements, 320px summary and details');
 }
 
+async function sharedAndRenamed(page,run) {
+  await page.reload();
+  await page.locator('#workspace').waitFor();
+  await widthCheck(page,1365);
+  const original = '[报名]\n申请表\n在读证明\n\n[复核]\n作品\n在读证明';
+  for (const text of [original,original+'?']) {
+    await page.click('#edit');
+    await page.fill('#text',text);
+    await page.click('#apply');
+    if (text === original) await page.fill('#name','甲队');
+  }
+  await page.locator('#review').waitFor();
+  assert.match(await page.innerText('#reviewSummary'),/同步加入.*在读证明/);
+  assert.match(await page.innerText('#reviewRows'),/在读证明.*报名.*必交.*复核.*同步加入/);
+  await page.click('#acceptList');
+  const review = page.locator('.order').nth(1);
+  assert.match(await review.innerText(),/在读证明.*同步加入/);
+  assert.doesNotMatch(await review.innerText(),/跳过/);
+  await page.click('#save');
+  await page.locator('#sharedWarning').waitFor();
+  assert.match(await page.innerText('#sharedRows'),/在读证明.*报名.*必交.*复核.*同步加入/);
+  assert.doesNotMatch(await page.innerText('#handoff'),/甲队|申请表|在读证明|作品|复核/);
+  await widthCheck(page,320);
+  await accessibility(page,run,'mixed requirements');
+  await widthCheck(page,1365);
+  const file = await getDownload(page,page.locator('#downloadList'),run.id+'/mixed',sharedName(original+'?'));
+  assert.equal(fs.readFileSync(file,'utf8'),original+'?');
+  await page.fill('#name','甲队');
+  await choose(page,0,1);
+  await choose(page,2,3);
+  assert(await page.isDisabled('#go'));
+  await choose(page,1,2);
+  await page.click('#rename');
+  await page.fill('#filename-0','甲队-正式报名');
+  await generate(page,2);
+  await collect(page,run.id+'/team-a',['甲队-正式报名.pdf','甲队-复核.pdf'],[[1,2],[3,2]]);
+  await page.click('#rename');
+  await gone(page);
+  await page.fill('#name','乙队');
+  assert.match(await page.innerText('#prefixTip'),/清除/);
+  assert.match(await page.innerText('#prefixTip'),/3 项.*上次.*清空材料/);
+  await widthCheck(page,320);
+  await accessibility(page,run,'changed prefix');
+  await widthCheck(page,1365);
+  for (const i of [0,1,2]) {
+    await choose(page,i,i+6);
+    const tip=await page.innerText('#prefixTip');
+    if (i<2) assert(tip.includes((2-i)+' 项仍沿用'));
+    else assert.doesNotMatch(tip,/沿用/);
+  }
+  await generate(page,2);
+  assert.equal(await page.locator('.download').first().getAttribute('download'),'乙队-报名.pdf');
+  await page.click('#rename');
+  await page.fill('#filename-1','乙队-复核资料');
+  await gone(page);
+  assert.equal(await page.inputValue('#filename-0'),'乙队-报名');
+  await generate(page,2);
+  await collect(page,run.id+'/team-b',['乙队-报名.pdf','乙队-复核资料.pdf'],[[6,7],[8,7]]);
+  run.checks.push('required in one group, optional in another, blank sharing and two teams with new files and names');
+}
+
+async function contributorExercise(page,run) {
+  await page.reload();
+  await page.locator('#workspace').waitFor();
+  await page.click('#fill');
+  await page.locator('#go:enabled').waitFor();
+  await generate(page,2);
+  await page.click('#edit');
+  const text=await page.inputValue('#text');
+  assert.equal(text,example);
+  await page.fill('#text',text+'?');
+  await page.click('#apply');
+  assert(!await page.isVisible('#review'));
+  await gone(page);
+  assert.match(await page.innerText('#changeSummary'),/现可不选.*参赛声明/);
+  assert.match(await page.innerText('#changeRows'),/改为可选「参赛声明」/);
+  await page.click('#fill');
+  await page.locator('#go:enabled').waitFor();
+  await generate(page,2);
+  await collect(page,run.id+'/practice-change',sampleFiles,[[1,2],[2]],true);
+  const labels=await page.locator('.ranges li span:last-child').allTextContents();
+  assert.deepEqual(labels,['报名表','在读证明','在读证明']);
+  run.checks.push('one-character exercise with default sample, only the declaration page drops');
+}
+
 async function start(engine,format,entry,from) {
   const channel = ['chrome','msedge'].includes(engine);
   assert(channel || ['chromium','firefox','webkit'].includes(engine),'Unknown browser');
@@ -584,6 +671,8 @@ async function start(engine,format,entry,from) {
     await narrow(page,run);
     await cancelAndRetry(page,run);
     await longRevision(page,run);
+    await sharedAndRenamed(page,run);
+    await contributorExercise(page,run);
     assert.equal(run.externalRequests,0);
     assert.deepEqual(run.errors,[]);
     run.passed = true;

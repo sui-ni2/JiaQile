@@ -116,6 +116,9 @@ textarea,input[type=text]{
 input::placeholder{color:#677970}
 #names label{display:block;margin:12px 0 5px}
 #names label:first-child{margin-top:0}
+#prefixTip:not(:empty){margin-top:8px;font-size:13px;line-height:1.6;color:var(--warm)}
+#sharedRows{padding-left:18px;margin:6px 0;overflow-wrap:anywhere}
+.order .failed{color:#982414;font-weight:600}
 #editor{padding-top:18px}
 #editor label{display:block;margin-bottom:8px;color:var(--ink)}
 #editor p{margin:10px 0 14px;font-size:13px}
