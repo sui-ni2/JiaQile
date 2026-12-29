@@ -12,6 +12,8 @@
 
 **Preparing a blind review copy?** Matching labels reuse one file. Give the two covers different labels, such as “Named cover” and “Anonymous cover”, and select each separately. Click 逐份命名 and remove identifying text from the prefilled review filename. Open the result and check its name, every page and the metadata. The app cannot anonymize documents.
 
+**Asked for a redacted copy (脱敏版)?** The notice may require some names or numbers to stay. Label and select the original and prepared covers separately. Check older results. The rc.5 app can miss 脱敏版 headings and a prefix moved to the middle or end of a filename. Renaming leaves every page unchanged.
+
 **Upgrading from rc.3**  The old reader shows the code computed from the text. The filename may still refer to a different revision. Check the text against the latest notice. After editing a saved list, export it again and update the instructions.
 
 **Upgrading from rc.2** — Check for old filenames if you switched back to individual naming after changing teams. Use 清空材料 (Clear materials) between batches, then select files and name them again. A required item also appears in matching optional positions. Review the saved PDFs before submitting.
@@ -31,7 +33,7 @@ This version is a prerelease. Use a trusted copy and a recent desktop browser.
 
 No installation or command line is required. A chat or cloud-drive preview may disable JavaScript. Save the file locally first.
 
-**Self-guided exercise.** Keep `START.html` open. Click 打开交齐了 (open app), import `练习/社团清单.txt` and select the three matching PDFs. Use the prefix 青禾队. Download both results and select them together on the original tab to check the names and exact contents locally. For the optional update, use the revised list and additional file in `补件`. Save the second pair in a different folder. Only this exercise has reference answers.
+**Self-guided exercise.** Keep `START.html` open. Click 打开交齐了 (open app), import `练习/社团清单.txt` and select the three matching PDFs. Use the prefix 青禾队. Download both results and select them together on the original tab to check the names and exact contents locally. For the optional update, use the revised list and additional file in `补件`. In the rc.6 trial, use 青禾队补件 for the second round. Older kits use 青禾队 for both rounds and need separate folders. Follow the names shown for your current task. Only this exercise has reference answers.
 
 No invitation or response is needed. The trial can generate an optional local note using fixed choices. Nothing is sent automatically. If you choose to post it publicly in [GitHub Issues](https://github.com/sui-ni2/JiaQile/issues/new/choose), your account and the text will be visible. Do not share documents or screenshots.
 

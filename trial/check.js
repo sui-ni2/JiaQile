@@ -6,7 +6,8 @@ async function checkTrialPair(files, expected) {
   const byName = new Map(files.map(file => [file.name, file]));
   const pairs = expected.map(record => [byName.get(record.name), record]);
   if (pairs.some(([file]) => !file)) {
-    return '文件名不一致。检查前缀是否为「青禾队」，以及浏览器是否添加了 (1)。请分开保存新旧文件。';
+    const prefix = expected[0].name.split('-')[0];
+    return '文件名不一致。本轮前缀应为「'+prefix+'」。请按上方两个文件名选择，检查是否多了 (1)。保留旧件，勿覆盖。';
   }
   const different = name => name + ' 与本轮样例不同。请检查清单版本、选件和顺序，并下载未经编辑的成品。';
   for (const [file,record] of pairs) {

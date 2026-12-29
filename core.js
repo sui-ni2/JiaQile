@@ -191,11 +191,37 @@
     return Array.from(unique.values());
   }
 
+  // A redacted copy can be required to keep some names. Treat this heading
+  // separately from a blind review and from descriptions of the process.
+  function redactedHeading(title) {
+    const label = title.normalize('NFKC').replace(/\s+/gu,'').replace(/[_‐‑‒–—]/gu,'-');
+    if (!label.includes('脱敏版')) return false;
+    if (/^脱敏版-.+$/u.test(label)) return true;
+    // A suffix such as （保留学生姓名） can follow a numbered report too.
+    const end = /^(.*?)(?:\(脱敏版\)|【脱敏版】|脱敏版)(?:\([^()]+\)|【[^【】]+】)?$/u.exec(label);
+    if (!end) return false;
+    const before = end[1].replace(/-+$/u,'');
+    return !/(?:非|未|无|不|免|勿|严禁|禁止)(?:需|须|要|用|必|得|可|要求)?(?:提供|提交|使用|上传|交)?$/u.test(before)
+      && !/(?:与|和|及|或|、|脱敏版)$/u.test(before);
+  }
+
+  // A sequence number or a reordering can move a known prefix into the
+  // middle or end. Compare literal pieces, not arbitrary substrings.
+  function retainsPrefix(value, base, title) {
+    for (let i=value.indexOf(base); i>=0; i=value.indexOf(base,i+1)) {
+      if (i && !/[\s\p{P}\p{S}]$/u.test(value.slice(0,i))) continue;
+      const rest = value.slice(i+base.length);
+      if (!rest || /^[\s\p{P}\p{S}]/u.test(rest) || rest===title) return true;
+    }
+    return false;
+  }
+
   // A cue from explicit group headings, never a claim about PDF contents.
   // Preview all possible matches. At download time intersect only selected ranges.
   function identityReview(rule, results, prefix = '') {
     if (rule.id !== 'custom') return null;
-    const anonymous = [], other = [];
+    const anonymous = [], redacted = [], review = [];
+    const firstKind = new Map(), shared = new Set();
     rule.outputs.forEach(({title},i) => {
       // Strip only the negated term. “匿名版（请勿署名）” is still anonymous.
       const t = title.normalize('NFKC').toLowerCase().replace(/[_‐‑‒–—-]/gu,' ')
@@ -204,22 +230,25 @@
         .replace(/\bde\s*identified\b/g,'anonymous');
       const blind = /匿名|盲审|盲评|\b(?:anonymous|anonymi[sz]ed|blinded|blind\s+review)\b/u.test(t);
       const named = /实名|具名|署名|\b(?:named|identified)\b/u.test(t);
-      (blind && !named ? anonymous : other).push(i);
+      const kind = blind && !named ? 'anonymous' : redactedHeading(title) ? 'redacted' : 'other';
+      if (kind==='anonymous') anonymous.push(i);
+      if (kind==='redacted') redacted.push(i);
+      if (kind!=='other') review.push(i);
+      // Sharing across any two different kinds needs a check. In particular,
+      // an anonymous group and a redacted group can have different rules.
+      for (const {key} of results ? results[i].ranges : rule.outputs[i].items) {
+        if (!firstKind.has(key)) firstKind.set(key,kind);
+        else if (firstKind.get(key)!==kind) shared.add(key);
+      }
     });
-    if (!anonymous.length) return null;
-    const keys = indexes => new Set(indexes.flatMap(i =>
-      (results ? results[i].ranges : rule.outputs[i].items).map(item => item.key)));
-    const otherKeys = keys(other);
-    const shared = [...keys(anonymous)].filter(k => otherKeys.has(k));
+    if (!review.length) return null;
     const comparable = text => text.normalize('NFKC').toLowerCase();
     const base = comparable(prefix.trim());
-    const prefixed = results && base ? anonymous.filter(i => {
+    const prefixed = results && base ? review.filter(i => {
       const value = comparable(results[i].name.replace(/\.pdf$/i,''));
-      if (!value.startsWith(base)) return false;
-      const rest = value.slice(base.length);
-      return !rest || /^[\s\p{P}\p{S}]/u.test(rest) || rest === comparable(rule.outputs[i].title);
+      return retainsPrefix(value,base,comparable(rule.outputs[i].title));
     }) : [];
-    return {anonymous,shared,prefixed};
+    return {anonymous,redacted,shared:[...shared],prefixed};
   }
 
   function filenames(rule, info) {

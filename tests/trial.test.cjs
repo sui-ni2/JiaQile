@@ -13,6 +13,14 @@ const app = 'JiaQile-'+version+'.html';
 const manifest = async () => JSON.parse((await files)['START.html'].match(/const trial = (\{[^\n]+\});/)[1]);
 const fixtures = expected => expected.map(d=>new File([Buffer.from(d.data,'base64')],d.name));
 
+test('自助试用按文件名定位下载，不需要按界面颜色猜测',async()=>{
+  const start=(await files)['START.html'];
+  const step=start.split('点「生成 2 份 PDF」')[1]?.split('</p>')[0];
+  assert.ok(step);
+  assert.match(step,/两(个|份).*文件名.*下载/);
+  assert.doesNotMatch(step,/色|绿字|蓝字/);
+});
+
 test('候选快照可独立阅读，Markdown 本地链接与依赖齐全，排除工作记录',()=>{
   const entries = snapshot();
   for (const [key,contents] of Object.entries(entries)) {
@@ -140,9 +148,41 @@ test('只读练习成品，先检查两个文件名及大小，再核对每个�
   assert(err && !err.includes('unrelated'));
 });
 
-test('两次核对的答案页数分别为 3+3 与 4+3，第二份始终不变',async()=>{
+test('默认同一目录先报名再补件，四个文件名不同，无须覆盖或去掉浏览器序号',async()=>{
   const {first,update} = await manifest();
-  assert.deepEqual(first[1],update[1]);
+  const names = [...first,...update].map(r=>r.name);
+  assert.equal(new Set(names).size,4);
+  assert.deepEqual(names.slice(2),['青禾队补件-社团报名.pdf','青禾队补件-活动审核.pdf']);
+  const stored = new Map();
+  for(const round of [first,update]) {
+    const saved = fixtures(round).map(f=>{
+      const selected = stored.has(f.name) ? new File([f],f.name.replace(/\.pdf$/,' (1).pdf')) : f;
+      stored.set(selected.name,selected);
+      return selected;
+    });
+    assert.equal(await checkTrialPair(saved,round),'');
+  }
+  assert.equal(stored.size,4);
+});
+
+test('第二轮仍要严格核对两份成品，错名或混轮不读文件、不输出本机文件名',async()=>{
+  const {first,update} = await manifest();
+  const unreadable = name=>({name,size:update[1].size,arrayBuffer:()=>assert.fail('An unexpected pair must not be read')});
+  for(const name of [first[1].name,'模拟的外部名字.pdf',update[1].name.replace(/\.pdf$/,' (1).pdf')]){
+    const message=await checkTrialPair([unreadable(update[0].name),unreadable(name)],update);
+    assert.match(message,/青禾队补件/);
+    assert(!message.includes(name));
+  }
+  const pair=fixtures(update);
+  const oldBytes=Buffer.from(first[0].data,'base64');
+  assert(await checkTrialPair([new File([oldBytes],pair[0].name),pair[1]],update));
+  assert.equal(await checkTrialPair(pair.toReversed(),update),'');
+});
+
+test('两次核对的答案页数分别为 3+3 与 4+3，第二份只改文件名',async()=>{
+  const {first,update} = await manifest();
+  assert.notEqual(first[1].name,update[1].name);
+  assert.deepEqual({...first[1],name:update[1].name},update[1]);
   for (const [i,d] of [...first,...update].entries()) {
     const data = Buffer.from(d.data,'base64');
     assert.equal(data.length,d.size);

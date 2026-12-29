@@ -24,6 +24,54 @@ test('按清单组名识别实名与匿名版本，标题中的否定、混合�
   assert.deepEqual(inspect('匿名附录','匿名评审').shared,[]);
 });
 
+test('脱敏版本只看明确的组名，区分非脱敏版、说明、否定和普通标签',()=>{
+  const inspect=title=>JQL.identityReview(custom('[非脱敏版]\n封面\n['+title+']\n封面'));
+  for(const title of ['脱敏版','项目报告（脱敏版）','证明【脱敏版】','2-项目报告脱敏版',
+    '脱敏版（保留学生姓名）','脱敏版-参赛文件','报告 ( 脱敏版 )','2-脱敏版（保留学生姓名）',
+    '2-项目报告（脱敏版）（保留学生姓名）','项目报告脱敏版【仅隐去院系】','① 脱敏版（按要求处理）']) {
+    const cue=inspect(title);
+    assert.deepEqual(cue?.redacted,[1],title);
+    assert.deepEqual(cue.anonymous,[],title);
+    assert.deepEqual(cue.shared,['local_封面'],title);
+  }
+  for(const title of ['未脱敏版','无需脱敏版','不脱敏版','原始（非脱敏版）','有名（未脱敏版）',
+    '不提供脱敏版','无需提交脱敏版','非-脱敏版','非 脱敏版','原版与脱敏版对照','脱敏版本说明',
+    '脱敏版式规范','普通材料','涉密附件','已脱敏','脱敏说明','原版和脱敏版',
+    '未脱敏版（保留学生姓名）','2-非脱敏版（含院系）','普通材料（未脱敏版）（含院系）']) {
+    assert.equal(inspect(title),null,title);
+  }
+  assert.equal(JQL.identityReview(custom('[普通材料]\n脱敏版\n[非脱敏版]\n脱敏版')),null);
+});
+
+test('匿名件与脱敏版可能要求不同，保留跨类共用提醒且只计实际选件',()=>{
+  const rule=custom('[匿名版]\n论文\n附页?\n[脱敏版]\n报告\n附页?\n[报告（脱敏版）]\n报告\n[未脱敏版]\n原件');
+  const cue=JQL.identityReview(rule);
+  assert.deepEqual(cue.anonymous,[0]);
+  assert.deepEqual(cue.redacted,[1,2]);
+  assert.deepEqual(cue.shared,['local_附页']);
+  const results=rule.outputs.map(o=>({name:'样例-'+o.title+'.pdf',ranges:o.items.filter(i=>!i.optional)}));
+  const selected=()=>JQL.identityReview(rule,results,'样例');
+  assert.deepEqual(selected().shared,[]);
+  assert.deepEqual(selected().prefixed,[0,1,2]);
+  results[0].ranges.push(rule.outputs[0].items[1]);
+  results[1].ranges.push(rule.outputs[1].items[1]);
+  assert.deepEqual(selected().shared,['local_附页']);
+  assert.deepEqual(JQL.identityReview(custom('[匿名版]\n封面\n[脱敏版]\n封面')).shared,['local_封面']);
+});
+
+test('逐份加编号或调换顺序仍检查完整前缀片段，避免命中词内片段',()=>{
+  const rule=custom('[匿名版]\n一\n[脱敏版]\n二\n[非脱敏版]\n三');
+  const inspect=(name,base='青禾队')=>JQL.identityReview(rule,
+    rule.outputs.map(()=>({name:name+'.pdf',ranges:[]})),base).prefixed;
+  for(const value of ['02-青禾队-评审稿','匿名版-青禾队','评审稿（青禾队）','02_青禾队－匿名版',
+    '原青禾队伍-青禾队','材料📄青禾队📄'])assert.deepEqual(inspect(value),[0,1],value);
+  for(const value of ['原青禾队-匿名版','青禾队伍','02-青禾队伍-评审稿','岗位青禾队','原青禾队伍']) {
+    assert.deepEqual(inspect(value),[],value);
+  }
+  assert.deepEqual(inspect('02-ＴｅＡｍ＋Ａ-附件','team+a'),[0,1]);
+  assert.deepEqual(inspect('02-青禾队-评审稿',''),[]);
+});
+
 test('匿名标题附加的禁止署名提示不应抵消匿名要求',()=>{
   const inspect=(a,b)=>JQL.identityReview(custom('['+a+']\n封面\n['+b+']\n封面'));
   for (const title of ['匿名版（不署名）','匿名版（请勿署名）','匿名版（不含实名信息）',

@@ -21,7 +21,8 @@ SOURCES = {
     "练习/A-26-活动说明.pdf": ("A-26", 1, "cbc3d9e1fd620a496bb2dda615ba98197961c8fcab58e020fae5960eb0ea0b24"),
     "补件/A-48-获奖证明.pdf": ("A-48", 1, "87c0fbc034d48c9fb8c2928dcac1f06ed0daff2d653cb4904121b4a63d938604"),
 }
-NAMES = ("青禾队-社团报名.pdf", "青禾队-活动审核.pdf")
+NAMES = {"first": ("青禾队-社团报名.pdf", "青禾队-活动审核.pdf"),
+         "update": ("青禾队补件-社团报名.pdf", "青禾队补件-活动审核.pdf")}
 FIRST = ["A-72/1", "A-13/1", "A-13/2"]
 SECOND = ["A-13/1", "A-13/2", "A-26/1"]
 ORDERS = {"first": (FIRST, SECOND), "update": (FIRST + ["A-48/1"], SECOND)}
@@ -101,7 +102,7 @@ def verify(base: Path) -> None:
         for phase, orders in ORDERS.items():
             records = run["rounds"][phase]
             require(len(records) == 2, "Missing or extra downloads")
-            for filename, order, record in zip(NAMES, orders, records):
+            for filename, order, record in zip(NAMES[phase], orders, records):
                 data = download(f"{name}/{phase}/{filename}", record)
                 require(record["pages"] == len(order), "Reported page count changed")
                 require(render(data, order) == [pixels[k] for k in order], "Output differs from original")

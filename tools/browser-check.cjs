@@ -466,7 +466,7 @@ async function anonymousReview(page,run) {
   await choose(page,1,2);
   await choose(page,0,1);
   await page.fill('#name','练习甲');
-  for (const second of [null,'练习甲【评审稿】']) {
+  for (const second of [null,'练习甲【评审稿】','02-练习甲-评审稿','评审稿（练习甲）']) {
     if (second) await page.fill('#filename-1',second);
     await page.click('#go');
     const rename = page.getByRole('button',{name:'修改文件名',exact:true});
@@ -481,6 +481,42 @@ async function anonymousReview(page,run) {
   assert.deepEqual(await page.locator('a.download').evaluateAll(links=>links.map(a=>a.download)),
     ['练习甲-实名版.pdf','评审稿.pdf']);
   run.checks.push('anonymous review, shared input split, reselect, prefix retained, edit and regenerate');
+}
+
+async function redactedReview(page,run) {
+  await page.reload();
+  await page.locator('#workspace').waitFor();
+  await page.click('#edit');
+  await page.fill('#text','[非脱敏版]\n封面\n[报告（脱敏版）]\n封面');
+  await page.click('#apply');
+  await page.click('#save');
+  assert.match(await page.innerText('#sharedRows'),/脱敏.*共用/);
+  await page.click('#closeShare');
+  await page.fill('#name','编号甲');
+  await choose(page,0,1);
+  await page.click('#rename');
+  await page.fill('#filename-1','02-编号甲-报告');
+  await page.click('#go');
+  const confirm = page.getByRole('button',{name:'已核对版本要求，显示下载',exact:true});
+  await confirm.waitFor();
+  await gone(page);
+  const text = await page.innerText('#message');
+  assert.match(text,/共用.*封面.*前缀.*按通知/);
+  assert.doesNotMatch(text,/匿名件|已脱敏|编号甲/);
+  await widthCheck(page,320);
+  await accessibility(page,run,'redacted output review');
+  await widthCheck(page,1365);
+  await confirm.press('Enter');
+  assert.deepEqual(await page.locator('a.download').evaluateAll(links=>links.map(a=>a.download)),
+    ['编号甲-非脱敏版.pdf','02-编号甲-报告.pdf']);
+  await page.fill('#filename-1','02-报告');
+  await gone(page);
+  await page.click('#go');
+  await confirm.waitFor();
+  await gone(page);
+  assert.match(await page.innerText('#message'),/共用.*封面/);
+  assert.doesNotMatch(await page.innerText('#message'),/前缀/);
+  run.checks.push('redacted and original headings, numbered output, user confirmation, shared pages after rename');
 }
 
 async function history(page,run) {
@@ -786,6 +822,7 @@ async function start(engine,format,entry,from) {
     await contributorExercise(page,run);
     await filenameCheck(page,run,from || shared);
     await anonymousReview(page,run);
+    await redactedReview(page,run);
     assert.equal(run.externalRequests,0);
     assert.deepEqual(run.errors,[]);
     run.passed = true;

@@ -29,7 +29,8 @@ const kit = path.join(dir,'kit');
 const app = 'JiaQile-'+version+'.html';
 const zip = 'JiaQile-'+version+'-trial.zip';
 const hash = data => createHash('sha256').update(data).digest('hex');
-const names = ['青禾队-社团报名.pdf','青禾队-活动审核.pdf'];
+const names = { first:['青禾队-社团报名.pdf','青禾队-活动审核.pdf'],
+  update:['青禾队补件-社团报名.pdf','青禾队补件-活动审核.pdf'] };
 const report = {
   version, node:process.version, platform:process.platform, startedUTC:new Date().toISOString(),
   archive:zip, runs:[], status:'running'
@@ -104,7 +105,7 @@ async function generate(page,run,round) {
   if (extra) assert.notEqual(code,run.firstCode);
   run[round+'Code'] = code;
   assert.equal(await page.locator('.selected,.download').count(),0,'Stale selections or links');
-  await page.fill('#name','青禾队');
+  await page.fill('#name',extra?'青禾队补件':'青禾队');
   const inputs = ['练习/A-72-报名表.pdf','练习/A-13-培训记录.pdf','补件/A-48-获奖证明.pdf','练习/A-26-活动说明.pdf'];
   for (const i of extra ? [3,1,0,2] : [3,1,0]) {
     assert(await page.locator('#go').isDisabled());
@@ -116,7 +117,7 @@ async function generate(page,run,round) {
   assert.equal(await links.count(),2);
   assert.match(await page.innerText('#message'),/仅供练习/);
   const docs = [];
-  for (const [i,name] of names.entries()) {
+  for (const [i,name] of names[round].entries()) {
     const artifact = await download(page,links.nth(i),run.browser+'/'+round,name);
     const pdf = await PDFLib.PDFDocument.load(fs.readFileSync(path.join(dir,artifact.file)),{updateMetadata:false});
     artifact.pages = pdf.getPageCount();
@@ -195,6 +196,8 @@ async function exercise(context,run) {
   observe(page);
   await page.waitForURL(pathToFileURL(path.join(kit,app)).href);
   await page.locator('#workspace').waitFor();
+  assert.equal(await start.innerText('#prefix'),'青禾队');
+  assert.deepEqual(await start.locator('.expected span').allTextContents(),names.first);
   const first = await generate(page,run,'first');
   await start.bringToFront();
   assert.equal(await start.inputValue('#round'),'first');
@@ -206,14 +209,20 @@ async function exercise(context,run) {
   await check(start,run,'corrected initial',first,'pass');
   await start.click('#switchRound');
   assert.equal(await start.inputValue('#round'),'update');
+  assert.equal(await start.innerText('#prefix'),'青禾队补件');
+  assert.deepEqual(await start.locator('.expected span').allTextContents(),names.update);
+  await widths(start);
   assert.match(await start.textContent('#firstOrder'),/A-48/);
   await start.locator('#verdict[data-state="idle"]').waitFor({state:'attached'});
   await check(start,run,'outdated pair',first,'fail');
+  assert.match(await start.innerText('#verdict'),/青禾队补件/);
   await page.bringToFront();
   const update = await generate(page,run,'update');
   assert.notEqual(run.rounds.first[0].sha256,run.rounds.update[0].sha256);
   assert.equal(run.rounds.first[1].sha256,run.rounds.update[1].sha256);
+  assert.equal(new Set([...first,...update].map(f=>path.basename(f))).size,4);
   await start.bringToFront();
+  await check(start,run,'mixed rounds',[update[0],first[1]],'fail');
   await check(start,run,'updated reverse order',[update[1],update[0]],'pass');
   await capture(start,run,'verified');
   await start.click('#order summary');

@@ -43,8 +43,8 @@ async function trialFiles() {
   assert.notEqual(base,update);
   const files = { 'START.html':'', [app]:application, '练习/社团清单.txt':base };
   const selected = new Map();
-  const answers = async (spec,counts) => {
-    const plan = JQL.plan(JQL.custom(spec),{name:c.prefix},selected);
+  const answers = async (spec,counts,prefix) => {
+    const plan = JQL.plan(JQL.custom(spec),{name:prefix},selected);
     assert.equal(plan.missing.length,0);
     const documents = await JQL_PDF.assemble(plan.outputs,selected);
     assert.deepEqual(documents.map(d=>d.pages),counts);
@@ -60,11 +60,14 @@ async function trialFiles() {
     selected.set('local_'+c.labels[i],new File([bytes],input,{type:'application/pdf'}));
   }
   for (const i of [0,1,3]) select(i);
-  const first = await answers(base,[3,3]);
+  const first = await answers(base,[3,3],c.prefix);
   files['补件/社团清单-新版.txt'] = update;
   select(2);
-  const revised = await answers(update,[4,3]);
-  assert.deepEqual(first[1],revised[1]);
+  const revised = await answers(update,[4,3],c.prefix+'补件');
+  // Use four distinct names in one downloads folder. The second document
+  // changes name only, so its recorded reference bytes must still match.
+  assert.equal(new Set([...first,...revised].map(r=>r.name)).size,4);
+  assert.equal(first[1].data,revised[1].data);
   files['START.html'] = guide(first,revised);
   files['先读我.txt'] = [
     '交齐了 · 自助试用 '+version,

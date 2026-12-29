@@ -27,11 +27,15 @@
   function showRound() {
     epoch++;
     const extra = round.value === 'update';
+    const [registration,review] = trial[round.value];
+    $('prefix').textContent = registration.name.split('-')[0];
+    $('registration').textContent = registration.name;
+    $('reviewFile').textContent = review.name;
     $('firstCount').textContent = extra ? '4 页' : '3 页';
     $('firstOrder').textContent = 'A-72/1 → A-13/1 → A-13/2' + (extra ? ' → A-48/1' : '');
     $('listPath').textContent = extra ? '补件 / 社团清单-新版.txt' : '练习 / 社团清单.txt';
     $('roundHint').textContent = extra
-      ? '回到交齐了原窗口，打开新版清单。核对「获奖证明」已改为必交，点「应用并重选」。本轮选 4 份原件，成品请另存。'
+      ? '回到交齐了原窗口，打开新版清单。核对「获奖证明」已改为必交，点「应用并重选」。选 4 份原件，前缀改填「青禾队补件」。'
       : '先把整个试用包解压到新文件夹。保留本页，生成后回来核对。';
     $('extraHint').textContent = extra ? '再从「补件」文件夹选择获奖证明。' : '获奖证明留空。';
     $('switchRound').textContent = extra ? '← 回到初次报名' : '继续练习补件 →';

@@ -6,14 +6,14 @@
 
 **换队与共用项**　rc.2 中，逐份改名后换统一前缀再切回，可能恢复旧队名。换批请先「清空材料」，再选件和命名。若同名项在任一组必交，即使另一组写着「跳过」，生成时也会加入。rc.3 修正了命名和预览，仍须核对实际成品。
 
-**清单码不一致**　rc.5 会检查标准下载名和正文。两码不同时请对照最新通知，拿不准就点「另选清单」。按 Esc 会保留选件，暂停生成和分享。自助试用包使用普通文件名，按页面描述逐项核对即可。
+**清单码不一致**　从 rc.4 起会核对标准下载名和正文。两码不同时请对照最新通知，拿不准就点「另选清单」。按 Esc 会保留选件，暂停生成和分享。自助试用包使用普通文件名，按页面描述逐项核对即可。
 
-**补件核对**　如果之前使用 rc.1 时导入或添加选填件失败，请先用 rc.5 打开正确清单并重新选件。补件时在原页面核对新增必交和顺序。同一批补件与下一批主动复用分开记录。
+**补件核对**　如果之前使用 rc.1 时导入或添加选填件失败，请先用新版打开正确清单并重新选件。补件时在原页面核对新增必交和顺序。同一批补件与下一批主动复用分开记录。
 
 完整解压 [JiaQile 试用包](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.5/JiaQile-0.2.0-rc.5-trial.zip) 到新文件夹。无需安装、注册或提供任何联系方式。也可以跳过练习，直接使用单文件应用。
 
 1. 解压后打开 `START.html`，从这里启动同目录的交齐了。用「练习」中的社团清单、三个文件和「青禾队」前缀生成第一轮。两份成品各三页。
-2. 手工按页核对，或在原试用页一次选中两份成品。再选「补交获奖证明」，导入「补件」中的新版清单，重新选三份原件并追加证明，成品为四页和三页。分别保存两轮同名文件。切换任务会清空当前核对和反馈。
+2. 手工按页核对，或在原试用页一次选中两份成品。再选「补交获奖证明」，导入「补件」中的新版清单，重新选三份原件并追加证明，成品为四页和三页。rc.6 试用包第二轮填「青禾队补件」。旧包仍填「青禾队」，两轮同名，请分开保存。重复下载同一轮时留意浏览器增加的编号，不要覆盖旧件。切换任务会清空当前核对和反馈。
 3. 自检只在本机比对本轮两个指定名称、长度和逐字节内容。错名或大小不符时不读正文。另存、转印或被浏览器加上序号都会影响核对。这项检查不能用于正式作业或个人文档。
 4. 反馈可完全跳过。愿意记录时从固定选项中生成预览，可以复制或另存为纯文本。不会主动发送、访问剪贴板中的现有内容或自动读取浏览器版本。选择复制会把预览写入系统剪贴板。公开 Issue 会显示 GitHub 账号和正文，请用户自己决定是否分享。没有公开入口时无需转交。
 
@@ -62,4 +62,4 @@ In rc.2, returning to individual names after changing the prefix can restore a p
 
 If the code in a suggested filename differs from the text, check the latest notice and choose 另选清单 to pick another file. Escape preserves selections and pauses generation and sharing. The trial uses ordinary filenames. Follow the on-screen instructions to check them.
 
-The linked rc.5 trial is optional. Stop and recheck selections if an import or optional file failed. In the rc.5 build, stay in the same tab for a revision, check the change from optional to required and reselect the inputs. Keep the two rounds in separate folders. A correction in one batch and a fresh decision to reuse the tool for a later batch are different observations. Record each only if voluntarily reported.
+The linked trial is optional. Stop and recheck selections if an import or optional file failed. Stay in the same tab for a revision, check the change from optional to required and reselect the inputs. Use 青禾队 for the first task. In the rc.6 kit use 青禾队补件 for the update. Older kits use 青禾队 for both tasks. Save those rounds separately. Repeated downloads may still add a number to a filename. Never overwrite previous results. A correction in one batch and a fresh decision to reuse the tool for a later batch are different observations. Record each only if voluntarily reported.

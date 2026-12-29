@@ -39,15 +39,15 @@
         <li><h3>按名称选 PDF</h3>
         <p>在「练习」文件夹找报名表、培训记录和活动说明。培训记录只需选一次。<span id="extraHint">获奖证明留空。</span></p></li>
         <li><h3>填前缀，生成并下载</h3>
-        <p>文件名前缀填 <strong>青禾队</strong>，点「生成 2 份 PDF」。逐个点击绿色文件名下载，打开两份成品看一遍。</p></li>
+        <p>本轮前缀填 <strong id="prefix">青禾队</strong>，点「生成 2 份 PDF」。分别点击两个文件名下载，再打开两份成品逐页核对。</p></li>
       </ol>
     </section>
     <section aria-labelledby="review">
       <h2 id="review">核对这两份成品</h2>
       <p class="sub">回到这里，按住 Ctrl 或 ⌘ 一起选中下载的两份 PDF。只核对本次练习的文件名和内容，不上传文件。</p>
       <div class="expected">
-        <div>青禾队-社团报名.pdf <strong id="firstCount">3 页</strong></div>
-        <div>青禾队-活动审核.pdf <strong>3 页</strong></div>
+        <div><span id="registration">青禾队-社团报名.pdf</span> <strong id="firstCount">3 页</strong></div>
+        <div><span id="reviewFile">青禾队-活动审核.pdf</span> <strong>3 页</strong></div>
       </div>
       <label class="picker">
         <input type="file" id="checkFiles" accept=".pdf,application/pdf" multiple aria-label="选择两份练习成品核对">
@@ -67,7 +67,7 @@
   <details id="help">
     <summary>打开失败、下载被改名，或者想重试？</summary>
     <p>请先完整解压，保留所有文件的相对位置。在桌面浏览器中打开 START.html，不要使用压缩包或聊天软件的预览。新标签页没打开时，可直接双击同目录内的 JiaQile 应用 HTML。</p>
-    <p>浏览器可能给同名文件加上 (1)。把新旧成品分开放，确认内容后再恢复本页列出的文件名。不要覆盖此前的版本。转印、编辑或重存会改变内容，自检只识别本包生成的原始练习成品。</p>
+    <p>初次报名用「青禾队」，补件用「青禾队补件」。只选本轮的两份成品。重复下载同一轮时，浏览器可能加上 (1)。请分开保存，核对内容后再恢复本页列出的文件名，不要覆盖旧文件。转印、编辑或重存会改变内容，自检只识别本包生成的原始练习成品。</p>
     <p>选错清单或混入其他材料时，重新打开应用并从第 1 步开始。关闭页面会清除本页的临时状态，保留原件和下载。这里没有自动提交或远程协助。</p>
   </details>
   <section id="feedback" aria-labelledby="feedbackTitle">

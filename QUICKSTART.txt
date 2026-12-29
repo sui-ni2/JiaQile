@@ -29,6 +29,7 @@
 点「编辑清单」，照例子修改。每个 [组名] 生成一份 PDF，材料每行一项，选填加 ?。
 完全同名的材料在所有对应组共用。不同版本请分别命名，例如「作品原件」和「匿名作品」。
 匿名件请点「逐份命名」，去掉预填的身份信息。核对文件名、每一页和元数据，工具不会匿名化。
+要求脱敏版时，先按通知核对哪些信息要保留。原件与脱敏件请分开命名、分别选件。加编号或改名不会改变页面。
 若提示共用，先与通知核对。版本不同时请编辑清单、应用并重选。改文件名不会更换材料。
 只写要求，别填个人信息。点「分享空白清单」，核对文本后仅转发 .txt。
 可先点「复制说明」，再下载 .txt。说明只含步骤、版本提醒、网址、份数和可用的清单码。剪贴板可能同步。
@@ -69,5 +70,6 @@ Check any identical inputs under different labels before allowing downloads, esp
 After practicing, try examples/competition-revised.txt. Expect SAMPLE 01/02/03/04 and 01/05.
 Identical labels reuse one file. Name anonymous and original versions differently.
 Click 逐份命名 and remove personal details from prefilled names. Check every page and the metadata.
+For a redacted copy, check which details must remain. Give each version a separate label and select it separately. Renaming cannot redact pages.
 If versions differ, edit the checklist, apply it and reselect. Renaming alone keeps the selected files.
 The tool does not redact, validate content, sign, upload or submit. Keep your originals.

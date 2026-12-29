@@ -2,6 +2,13 @@
 
 各版本的文件与发布时间见 [GitHub Releases](https://github.com/sui-ni2/JiaQile/releases)。
 
+## 0.2.0-rc.6 · 脱敏版核对与试用命名 / Redacted copies and trial filenames
+
+- 「脱敏版」等组名与普通件、匿名件分开核对。检查跨组实际共用的材料和改名后仍保留的统一前缀。文件名前加序号或把队名移到末尾也会核对完整片段。仍须按通知检查，工具不做脱敏。
+- 自助试用两轮改用不同前缀。补件时填「青禾队补件」，核对本轮成品。正式材料的命名规则不变。
+- Check selected files shared across ordinary, anonymous and explicitly redacted groups. Also check recognizable common prefixes after numbering or reordering a filename. Verify what must be kept or hidden. The tool cannot redact files.
+- The guided trial uses a different prefix for the second round to keep both pairs of files. Naming rules for actual submissions are unchanged.
+
 ## 0.2.0-rc.5 · 匿名件下载前核对 / Anonymous output review
 
 - 组名明确标为匿名或盲审时，检查是否与其他普通组共用选件，或在匿名文件名中沿用统一前缀。出现提醒后可改清单重选、改名或核实后继续。工具不会匿名化，仍须检查文件名、每一页和元数据。

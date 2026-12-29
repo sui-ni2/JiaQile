@@ -19,6 +19,8 @@
 
 同名材料会共用一份文件。rc.4 及更早版本可能直接提供带统一前缀和同一批页面的匿名件。请检查已生成的文件。rc.5 起，部分明确的组名（如「匿名版」「盲审稿」「Anonymous copy」）会触发提醒。如果该组与未标作匿名的组共用已选材料，或成品名仍带可识别的统一前缀，须先核对再下载。内置模拟件跳过这一步。组名识别可能出错，材料名、任意自定名称和文档内容均不能据此判定。工具不会匿名化。请逐份核对文件名、页面、批注、标识和元数据。
 
+rc.5 可能漏掉「脱敏版」组名和移到文件名中间、末尾的前缀。请检查旧成品。rc.6 把「报告（脱敏版）」等单独识别，保留与匿名件、普通件之间的共用提醒。它只比对当前填写过的统一前缀，无法识别任意姓名。按通知确认要保留和要隐藏的内容。未经处理的页面不会因改名或确认而改变。
+
 本版本会为自身练习成品写入识别标记，拒绝再次作为输入。试用包的模拟原件有独立标记，不能与其他选件混用。重存、转印或外部生成的文件不保证能识别，请人工核对。容量与页数限制不能覆盖所有内存或性能问题。
 
 取消会在处理步骤之间生效。正在解析的复杂文件仍可能使标签页长时间无响应或耗尽内存。保留原件和清单，必要时关闭该标签页，不要反复尝试异常文件。维护者应持续跟踪 [pdf-lib 资源占用问题报告](https://github.com/Hopding/pdf-lib/issues/1777)。本项目没有复现该上游报告。
@@ -42,6 +44,8 @@ The locally derived code may link identical checklists. It appears on screen, in
 Byte-identical files under different labels require review across outputs. A re-saved document may still expose identity without triggering this check. Retry failed imports and missing optional inputs before relying on a result.
 
 Matching labels reuse one file. In rc.4 and earlier a review copy can inherit the same pages and filename prefix without a warning. Check existing results. Starting with rc.5, recognized group titles such as “Anonymous copy” or “Blind review” prompt a check if another group outside that set uses the same selection or the output name retains a recognizable common prefix. Built-in simulations skip this step. The title check can miss cases or flag intentional reuse. It cannot judge arbitrary filenames, item labels or document contents. Review filenames, pages, logos, annotations and metadata manually.
+
+The rc.5 release can miss 脱敏版 headings and prefixes moved into or to the end of a filename. Check existing results. The rc.6 release treats explicit headings such as 报告（脱敏版） as a separate group for sharing checks. It compares the current prefix only and cannot detect arbitrary names. Follow the notice on what to keep and what to hide. Neither renaming nor confirming changes any page.
 
 Use trusted, ordinary PDFs. Input checks reject recognized encryption, signature markers, interactive forms, attachments and certain actions. This is no guarantee of safety or validity. The app cannot redact, verify signatures or inspect eligibility. Hidden content, annotations, links or page metadata may survive. Navigation and accessibility information can change. Keep originals and check every output. Re-saving practice documents can remove the marker used to recognize them.
 

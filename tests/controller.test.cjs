@@ -194,6 +194,61 @@ test('实名匿名组同名项即使一处可选也需核对，修改前缀后�
   get('cancelEdit').click();
 });
 
+test('按通知核对脱敏版，页和文件名都不代改，原核对按钮在选件变化后失效',async()=>{
+  const list='[非脱敏版]\n封面\n\n[项目报告（脱敏版）]\n封面';
+  await startList(list);
+  assert.match(get('prefixTip').textContent,/脱敏.*共用/);
+  get('save').click();
+  assert.match(get('sharedRows').children[0].textContent,/脱敏.*共用/);
+  assert.equal(get('shareText').textContent,list);
+  get('closeShare').click();
+  selectItem(0,await markedSheet(1));setName('练习编号');
+  await get('go').click();
+  assert.equal(get('links').children.length,0);
+  const msg=get('message').textContent;
+  assert.match(msg,/共用.*封面.*前缀/);
+  assert.match(msg,/按通知/);assert.match(msg,/脱敏/);
+  assert.doesNotMatch(msg,/匿名件|练习编号|已脱敏/);
+  const allow=get('message').children.at(-1);
+  selectItem(0,await markedSheet(2));allow.click();
+  assert.equal(get('links').children.length,0);
+  await get('go').click();get('message').children.at(-1).click();
+  assert.equal(get('links').children.length,2);
+  assert.equal(get('links').children[1].children[0].download,'练习编号-项目报告（脱敏版）.pdf');
+  await startList(list);await get('fill').click();await get('go').click();
+  assert.equal(get('links').children.length,2);
+});
+
+test('原件、匿名、脱敏三组中只指出实际共用同一页的文件序号',async()=>{
+  for (const owner of [2,3]){
+    const a=owner===2?'封面':'独立稿',b=owner===3?'封面':'独立稿';
+    await startList('[原件]\n封面\n[匿名版]\n'+a+'\n[2-脱敏版（保留学生姓名）]\n'+b);
+    assert.doesNotMatch(get('prefixTip').textContent,/匿名件和脱敏版涉及/);
+    selectItem(0,await markedSheet(1));selectItem(1,await markedSheet(2));
+    get('rename').click();await get('go').click();
+    assert.equal(get('links').children.length,0);
+    assert(get('message').textContent.includes('第 1、'+owner+' 份共用「封面」'));
+    assert.doesNotMatch(get('message').textContent,/独立稿|前缀/);
+  }
+});
+
+test('给预填文件名加序号或调换位置仍提醒，只改掉对应片段后可下载',async()=>{
+  for(const title of ['匿名版','脱敏版']){
+    await startList('[原件]\n原表\n['+title+']\n另一版');
+    selectItem(0,await markedSheet(1));selectItem(1,await markedSheet(2));
+    setName('青禾队');get('rename').click();
+    const name=get('names').children[3];
+    for(const value of ['02-'+name.value,title+'（青禾队）']){
+      name.value=value;name.oninput();await get('go').click();
+      assert.equal(get('links').children.length,0);
+      assert.match(get('message').textContent,/前缀/);
+      assert.doesNotMatch(get('message').textContent,/青禾队|共用/);
+    }
+    name.value='02-'+title;name.oninput();await get('go').click();
+    assert.equal(get('links').children.length,2);
+  }
+});
+
 test('逐份命名仍保留实名前缀时定位匿名件改名，改掉后直接下载',async()=>{
   await startList('[实名版]\n原表\n[匿名版]\n匿名表');
   selectItem(0,await markedSheet(1));selectItem(1,await markedSheet(2));

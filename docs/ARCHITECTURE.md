@@ -37,6 +37,8 @@
 - 逐份改名与去掉两端空白并做 NFC 规范化的前缀绑定。临时输入后撤销、取消生成或生成失败不丢旧改名。采用不同前缀切回逐份命名或成功生成时，清除旧改名。改名不清除选件。用弱引用集合比较上次生成与当前选件，数量只说明同一个选件对象仍在使用。重新选择同一磁盘文件不能据此判定是否同一内容。
 - 选件、命名或尚未下载的自制清单受到替换影响时先预览。应用新要求或明确换批会清空选件、命名和旧链接。重导相同内容或贴入等价格式也要决定是否重选。失败后暂停生成和分享，重试或明确选择原清单才恢复。只清空材料不会解除暂停。
 
+- 提醒只依据自制清单组名。匿名、明确标作「脱敏版」和其余组分开比较。不同类别选中相同材料键时先核对，未选的可选项不计。统一前缀比对使用 NFKC 和小写，检查完整文件名、跟组名相连的前缀或以空白、标点、符号分隔的完整片段。它不会搜索页面或改写名称。
+
 ### 边界与测试入口
 
 | 边界 | 主要检查 |
@@ -47,6 +49,8 @@
 | 发布与练习材料 | [白名单和 CSP](../tests/release.test.cjs)、[试用包](../tests/pilot.test.cjs) |
 
 ## English summary
+
+The review cue distinguishes blind, explicitly redacted (脱敏版) and other custom headings. Only selections shared across categories count at download time. The entered prefix is compared in NFKC lowercase form, including standalone parts delimited by whitespace, symbols or punctuation and the prefix directly before the group title. It does not scan page contents or rewrite filenames.
 
 The reader checks a code only in JiaQile's suggested filename, including the optional version hint and browser copy number. A mismatch uses the existing replacement dialog. Cancelling keeps generation and sharing paused until the user imports successfully or explicitly resumes. The reading lock and revision check cover the asynchronous comparison. A pasted or ordinarily named checklist needs manual comparison, as does a browser that cannot compute the code.
 
