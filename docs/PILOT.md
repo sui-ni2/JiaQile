@@ -1,16 +1,16 @@
 # 从第一次交接到持续维护
 
-**自助试用**　从[预发布版](https://github.com/sui-ni2/JiaQile/releases/tag/v0.2.0-rc.4)下载试用包即可独自体验。无需邀请，反馈自愿。以下小组对照方案供自愿参与者参考，不代表已有真人试用结果。
+**自助试用**　从[预发布版](https://github.com/sui-ni2/JiaQile/releases/tag/v0.2.0-rc.5)下载试用包即可独自体验。无需邀请，反馈自愿。以下小组对照方案供自愿参与者参考，不代表已有真人试用结果。
 
 ## 默认从自助试用开始
 
 **换队与共用项**　rc.2 中，逐份改名后换统一前缀再切回，可能恢复旧队名。换批请先「清空材料」，再选件和命名。若同名项在任一组必交，即使另一组写着「跳过」，生成时也会加入。rc.3 修正了命名和预览，仍须核对实际成品。
 
-**清单码不一致**　rc.4 会检查标准下载名和正文。两码不同时请对照最新通知，拿不准就点「另选清单」。按 Esc 会保留选件，暂停生成和分享。自助试用包使用普通文件名，按页面描述逐项核对即可。
+**清单码不一致**　rc.5 会检查标准下载名和正文。两码不同时请对照最新通知，拿不准就点「另选清单」。按 Esc 会保留选件，暂停生成和分享。自助试用包使用普通文件名，按页面描述逐项核对即可。
 
-**补件核对**　如果之前使用 rc.1 时导入或添加选填件失败，请先用 rc.4 打开正确清单并重新选件。补件时在原页面核对新增必交和顺序。同一批补件与下一批主动复用分开记录。
+**补件核对**　如果之前使用 rc.1 时导入或添加选填件失败，请先用 rc.5 打开正确清单并重新选件。补件时在原页面核对新增必交和顺序。同一批补件与下一批主动复用分开记录。
 
-完整解压 [JiaQile 试用包](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.4/JiaQile-0.2.0-rc.4-trial.zip) 到新文件夹。无需安装、注册或提供任何联系方式。也可以跳过练习，直接使用单文件应用。
+完整解压 [JiaQile 试用包](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.5/JiaQile-0.2.0-rc.5-trial.zip) 到新文件夹。无需安装、注册或提供任何联系方式。也可以跳过练习，直接使用单文件应用。
 
 1. 解压后打开 `START.html`，从这里启动同目录的交齐了。用「练习」中的社团清单、三个文件和「青禾队」前缀生成第一轮。两份成品各三页。
 2. 手工按页核对，或在原试用页一次选中两份成品。再选「补交获奖证明」，导入「补件」中的新版清单，重新选三份原件并追加证明，成品为四页和三页。分别保存两轮同名文件。切换任务会清空当前核对和反馈。
@@ -62,4 +62,4 @@ In rc.2, returning to individual names after changing the prefix can restore a p
 
 If the code in a suggested filename differs from the text, check the latest notice and choose 另选清单 to pick another file. Escape preserves selections and pauses generation and sharing. The trial uses ordinary filenames. Follow the on-screen instructions to check them.
 
-The linked rc.4 trial is optional. Stop and recheck selections if an import or optional file failed. In the rc.4 build, stay in the same tab for a revision, check the change from optional to required and reselect the inputs. Keep the two rounds in separate folders. A correction in one batch and a fresh decision to reuse the tool for a later batch are different observations. Record each only if voluntarily reported.
+The linked rc.5 trial is optional. Stop and recheck selections if an import or optional file failed. In the rc.5 build, stay in the same tab for a revision, check the change from optional to required and reselect the inputs. Keep the two rounds in separate folders. A correction in one batch and a fresh decision to reuse the tool for a later batch are different observations. Record each only if voluntarily reported.
