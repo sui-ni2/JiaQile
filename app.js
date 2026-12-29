@@ -150,7 +150,7 @@
       return;
     }
     if (!historyMode && listFailure) {
-      hint.textContent = '清单未导入。请重新打开，或明确选择继续使用原清单。';
+      hint.textContent = '清单未导入。请重新打开正确的清单，或选择「'+$('keepList').textContent+'」。';
       return;
     }
     const hasName = individual || !!data.name;
@@ -412,13 +412,19 @@
   }
   function showListState() {
     const failed = !historyMode && !!listFailure;
-    $('origin').textContent = failed ? '原清单' : origin;
-    $('importFailure').hidden = !failed;
+    $('origin').textContent = failed && hasChecklist ? '原清单' : origin;
+    $('keepList').textContent = hasChecklist ? '继续使用原清单' : '返回参赛示例';
+    $('importFailure').hidden = !failed || !!proposed?.mismatch;
     $('listError').textContent = failed ? listFailure : '';
     $('save').disabled = $('edit').disabled = failed;
     $('fill').disabled = failed || editing;
     $('codeLine').hidden = historyMode || editing || !hasChecklist || !currentCode;
     $('changes').hidden = historyMode || editing || failed || !lastChange;
+  }
+  function pauseImport(reason) {
+    const kept = hasChecklist ? '原清单仍在' : '当前仍是参赛示例';
+    listFailure = '清单未导入。'+reason+' '+kept+'，已暂停生成和分享。';
+    showListState();
   }
   function refreshCode() {
     const text = draft;
@@ -435,8 +441,7 @@
       if (pendingList === text) showHandoff();
     });
   }
-  function applyList(text, imported) {
-    const next = JQL.custom(text);
+  function applyList(text, {imported=false, next=JQL.custom(text), mismatch=''} = {}) {
     const normalized = JQL.serialize(next);
     const changed = normalized !== draft;
     const reselect = imported || changed || edited || text !== draft;
@@ -444,26 +449,36 @@
     const unsaved = changed && imported && localDraft;
     const compare = hasChecklist || replacing || files.size > 0;
     const diff = changed && compare ? JQL.changes(rules[0],next) : null;
-    const proposal = {next,normalized,changed,imported,diff,reselect};
-    if (unsaved || (reselect && replacing)) {
+    const proposal = {next,normalized,changed,imported,diff,reselect,mismatch};
+    if (mismatch || unsaved || (reselect && replacing)) {
       proposed = proposal;
+      if (mismatch) {
+        // Esc and an abandoned second file picker must not re-enable old outputs.
+        pauseImport(mismatch+' 请核对最新通知。');
+      }
       $('hint').textContent = '核对后再决定是否替换清单。';
       $('go').textContent = '等待核对清单';
-      $('reviewTitle').textContent = changed ? '核对清单变化' : '清单内容相同';
-      $('reviewCodes').textContent = '请对照最新通知，清单码不能判断新旧。';
-      Promise.all([JQL.listCode(rules[0]),JQL.listCode(next)]).then(([before,after])=>{
+      $('reviewTitle').textContent = mismatch ? '文件名和正文的清单码不一致' : changed ? '核对清单变化' : '清单内容相同';
+      $('reviewCodes').textContent = mismatch || '请对照最新通知，清单码不能判断新旧。';
+      if (!mismatch) Promise.all([JQL.listCode(rules[0]),JQL.listCode(next)]).then(([before,after])=>{
         if (proposed !== proposal) return;
         $('reviewCodes').textContent = before && after ?
           '当前 '+before+'  →  待用 '+after+'。请对照最新通知，清单码不能判断新旧。' :
           '此浏览器未提供清单码，请逐行对照最新通知。';
       });
-      $('reviewSummary').textContent = diff ? changeSummary(diff) :
+      $('reviewText').hidden = !mismatch;
+      $('reviewText').textContent = mismatch ? normalized : '';
+      $('reviewSummary').textContent = diff ? changeSummary(diff) : mismatch ?
+        '请逐项核对下方正文。清单码不能判断哪一版更新。' :
         '无法判断是否为同一批次。换批时请重新选择材料，沿用原件前请逐份核对。';
       $('reviewRows').replaceChildren(...(diff?.details || []).map(line=>make('li',line)));
       const loss = [unsaved && '尚未下载的自制清单',replacing && '当前选件和命名'].filter(Boolean);
-      $('reviewLoss').textContent = '确认后将清除'+loss.join('和')+'。原件和已下载文件仍在本机。';
-      $('cancelList').textContent = editing ? '返回编辑' : listFailure ? '取消替换' : '保留原清单';
-      $('acceptList').textContent = replacing ? '应用并重选' : '替换清单';
+      const discard = loss.length ? '确认后将清除'+loss.join('和')+'。原件和已下载文件仍在本机。' : '';
+      $('reviewLoss').textContent = (mismatch ? '请对照最新通知。不确定时，另选清单。' : '')+discard;
+      $('cancelList').textContent = mismatch ? '另选清单' : editing ? '返回编辑' : listFailure ? '取消替换' : '保留原清单';
+      $('acceptList').textContent = mismatch ? '已核对，使用正文' : replacing ? '应用并重选' : '替换清单';
+      $('cancelList').className = mismatch ? 'primary' : '';
+      $('acceptList').className = mismatch ? '' : 'primary';
       $('review').showModal();
       return;
     }
@@ -493,14 +508,24 @@
     if (diff) $('changes').focus();
     else $('edit').focus({preventScroll:true});
   }
-  $('cancelList').onclick = () => $('review').close();
-  $('review').onclose = () => {
+  function cancelReview() {
     if (!proposed || $('review').open) return;
     proposed = null;
+    showListState();
     update();
     if (editing) $('text').focus();
     else if (listFailure) $('listError').focus();
     else inform('未替换，仍使用原清单。请核对适用批次。',true);
+  }
+  $('review').onclose = cancelReview;
+  $('cancelList').onclick = () => {
+    const retry = proposed?.mismatch;
+    $('review').close();
+    if (retry) {
+      // Finish the cancellation before a fast second import can begin.
+      cancelReview();
+      $('load').click();
+    }
   };
   $('acceptList').onclick = () => {
     if (!proposed) return;
@@ -556,7 +581,7 @@
   };
   $('apply').onclick = () => {
     try {
-      applyList($('text').value,false);
+      applyList($('text').value);
     } catch (error) {
       $('editError').textContent = error.message;
       $('text').setAttribute('aria-invalid','true');
@@ -639,7 +664,7 @@
     listFailure = '';
     showListState();
     update();
-    inform('已继续使用原清单。请核对适用批次。',true);
+    inform(hasChecklist ? '已继续使用原清单。请核对适用批次。' : '已返回参赛示例。请先核对是否符合实际要求。',true);
   };
   function reading(active) {
     $('workspace').setAttribute('aria-busy',String(active));
@@ -665,14 +690,19 @@
       }
       const bytes = await file.arrayBuffer();
       if (turn !== revision || historyMode) return;
+      const text = JQL.decodeList(bytes);
+      const next = JQL.custom(text);
+      const expected = JQL.fileListCode(file.name);
+      const actual = expected ? await JQL.listCode(next) : '';
+      if (turn !== revision || historyMode) return;
+      const mismatch = actual && expected !== actual ? '文件名标注 '+expected+'，正文清单码为 '+actual+'。' : '';
       reading(false);
-      applyList(JQL.decodeList(bytes),true);
+      applyList(text,{imported:true,next,mismatch});
     } catch (error) {
       if (turn !== revision) return;
       reading(false);
       const reason = error.name === 'Error' ? error.message : '无法读取文件，请重新选择。';
-      listFailure = '清单未导入。'+reason+' 原清单仍在，已暂停生成和分享。';
-      showListState();
+      pauseImport(reason);
       update();
       $('listError').focus();
     }
@@ -859,7 +889,7 @@
     hasChecklist = localDraft = editing = edited = false;
     lastChange = null;
     for (const id of ['reviewRows','changeRows']) $(id).replaceChildren();
-    for (const id of ['reviewCodes','reviewSummary','changeSummary','listError','listCode']) $(id).textContent = '';
+    for (const id of ['reviewCodes','reviewText','reviewSummary','changeSummary','listError','listCode']) $(id).textContent = '';
     clearSelections();
     $('list').replaceChildren();
     controls.clear();

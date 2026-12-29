@@ -616,6 +616,62 @@ async function contributorExercise(page,run) {
   run.checks.push('one-character exercise with default sample, only the declaration page drops');
 }
 
+async function filenameCheck(page,run,source) {
+  await page.reload();
+  await page.locator('#workspace').waitFor();
+  await page.setViewportSize({width:1280,height:900});
+  // Use the sender's original bytes under their revised filename. A fresh tab
+  // has no older checklist to compare against and the text matches the demo.
+  const wrong = put(run.id+'/mismatch/'+sharedName(revised),fs.readFileSync(source.file));
+  const copy = put(run.id+'/mismatch/'+sharedName(revised).replace('.txt',' (1).txt'),fs.readFileSync(source.file));
+  await readList(page,wrong);
+  await page.locator('#review[open]').waitFor();
+  assert.match(await page.innerText('#reviewTitle'),/文件名.*不一致/);
+  assert.equal(await page.textContent('#reviewText'),example);
+  const codes = await page.innerText('#reviewCodes');
+  assert(codes.includes(codeFor(example)) && codes.includes(codeFor(revised)));
+  assert(await page.isDisabled('#go') && await page.isDisabled('#save'));
+  assert(await page.isHidden('#importFailure'));
+  await capture(page,run.id+'-mismatch');
+  await accessibility(page,run,'suggested filename disagrees with text');
+  await widthCheck(page,320);
+  assert(await page.locator('#review').evaluate(el=>el.scrollWidth<=el.clientWidth));
+  await page.keyboard.press('Escape');
+  await page.locator('#importFailure').waitFor();
+  assert(await page.isDisabled('#go') && await page.isDisabled('#save') && await page.isDisabled('#fill'));
+  assert.equal(await page.innerText('#keepList'),'返回参赛示例');
+  assert.match(await page.innerText('#hint'),/返回参赛示例/);
+  assert.doesNotMatch(await page.innerText('#hint'),/原清单/);
+  await pick(page,page.locator('#retryList'),copy);
+  await page.locator('#review[open]').waitFor();
+  assert.equal(await page.innerText('#reviewCodes'),codes);
+  await pick(page,page.locator('#cancelList'),source.update);
+  await page.locator('#origin').getByText('已导入').waitFor();
+  await page.locator('#listCode').getByText(codeFor(revised)).waitFor();
+  assert(await page.isHidden('#importFailure'));
+  await page.setViewportSize({width:1280,height:900});
+  await page.fill('#name','核对组');
+  for (const [index,id] of [[4,3],[3,5],[2,4],[1,1],[0,2]]) await choose(page,index,id);
+  await generate(page,2);
+  await collect(page,run.id+'/checked-revision',['核对组-报名材料.pdf','核对组-资格复核.pdf'],[[2,1,4,5],[2,3]]);
+  await capture(page,run.id+'-checked-revision');
+
+  // Deliberate text edits can be accepted in the existing replacement review.
+  await readList(page,wrong);
+  await page.locator('#review[open]').waitFor();
+  assert.equal(await page.locator('.selected').count(),5);
+  assert.match(await page.innerText('#reviewLoss'),/选件和命名/);
+  assert.match(await page.innerText('#reviewSummary'),/安全承诺/);
+  await gone(page);
+  await page.click('#acceptList');
+  await page.locator('#listCode').getByText(codeFor(example)).waitFor();
+  assert.equal(await page.locator('.selected').count(),0);
+  assert.equal(await page.inputValue('#name'),'');
+  await page.click('#save');
+  const saved = await getDownload(page,page.locator('#downloadList'),run.id+'/renamed-list',sharedName(example));
+  assert.equal(fs.readFileSync(saved,'utf8'),example);
+  run.checks.push('mismatched filename and text, Esc, browser copy, retry, 4+2 pages, deliberate edit and corrected export');
+}
 async function start(engine,format,entry,from) {
   const channel = ['chrome','msedge'].includes(engine);
   assert(channel || ['chromium','firefox','webkit'].includes(engine),'Unknown browser');
@@ -673,6 +729,7 @@ async function start(engine,format,entry,from) {
     await longRevision(page,run);
     await sharedAndRenamed(page,run);
     await contributorExercise(page,run);
+    await filenameCheck(page,run,from || shared);
     assert.equal(run.externalRequests,0);
     assert.deepEqual(run.errors,[]);
     run.passed = true;

@@ -569,3 +569,187 @@ test('无需下载其他清单的贡献练习，参赛声明变为可选后只�
   assert.match(get('changeSummary').textContent,/现可不选.*参赛声明/);
   assert.deepEqual(await practice(),{pages:[2,1],labels:[['报名表','在读证明'],['在读证明']]});
 });
+
+const newerList=fs.readFileSync(path.resolve(__dirname,'../examples/competition-revised.txt'),'utf8').trim();
+const newerName='交齐了-空白清单-F3FAE-53118.txt';
+async function receiveAs(text,name=newerName) {
+  get('load').files=[new File([text],name)];
+  await get('load').onchange();
+}
+
+test('正文仍是旧版却带修订码，首次打开也要先核对，退出暂停，重选正确清单后恢复',async()=>{
+  listeners.pagehide();
+  listeners.pageshow({persisted:true});
+  await receiveAs(JQL.example);
+  assert.ok(get('review').open);
+  assert.match(get('reviewTitle').textContent,/文件名.*不一致/);
+  assert.match(get('reviewCodes').textContent,/F3FAE-53118.*3D6C9-1A173/);
+  assert.match(get('reviewText').textContent,/获奖证书\?/);
+  assert.doesNotMatch(get('reviewText').textContent,/安全承诺/);
+  assert.doesNotMatch(get('reviewLoss').textContent,/将清除。/);
+  assert(get('go').disabled && get('save').disabled);
+  get('review').close();
+  assert.match(get('listError').textContent,/F3FAE-53118.*3D6C9-1A173/);
+  assert.equal(get('origin').textContent,'参赛示例');
+  assert.match(get('keepList').textContent,/参赛示例/);
+  assert(get('hint').textContent.includes(get('keepList').textContent));
+  assert.doesNotMatch(get('hint').textContent,/原清单/);
+  assert(get('go').disabled && get('save').disabled && get('fill').disabled);
+  await receiveAs(newerList);
+  assert(!get('review').open && !get('fill').disabled);
+  assert.equal(get('listError').textContent,'');
+  assert.equal(get('progress').textContent,'必交 0 / 5');
+  await get('fill').click();
+  assert.deepEqual((await outputs()).map(([,pages])=>pages.length),[4,2]);
+});
+
+test('有意改写可确认使用正文，合并现有替换提示，重新导出时使用正文码',async()=>{
+  await startList(newerList);
+  setName('合成队名');
+  selectItem(0,new File(['fixture'],'本机文件.pdf'));
+  await receiveAs(JQL.example,newerName.replace('.txt',' (1).txt'));
+  assert(get('review').open);
+  assert.match(get('reviewCodes').textContent,/F3FAE-53118.*3D6C9-1A173/);
+  assert.match(get('reviewLoss').textContent,/选件和命名/);
+  assert.match(get('reviewSummary').textContent,/安全承诺/);
+  assert.match(get('acceptList').textContent,/正文/);
+  assert.equal(get('name').value,'合成队名');
+  get('acceptList').click();
+  assert(!get('review').open && !get('save').disabled);
+  assert.equal(get('name').value,'');
+  assert.equal(get('progress').textContent,'必交 0 / 3');
+  await waitForCode();
+  get('save').click();
+  assert.equal(get('shareText').textContent,JQL.example);
+  assert.doesNotMatch(get('handoff').textContent,/F3FAE-53118|合成队名|本机文件/);
+  get('downloadList').click();
+  assert.equal(lastDownload.download,'交齐了-空白清单-3D6C9-1A173.txt');
+});
+
+async function waitForCode(){
+  for(let i=0;get('downloadList').disabled && i<100;i++)await new Promise(r=>original(r,2));
+  assert(!get('downloadList').disabled);
+}
+
+test('两码不同时另选不会清除之前的材料。撤销后不能通过改名恢复生成',async()=>{
+  await startList(initial);
+  setName('原批次');
+  selectItem(0,new File(['fixture'],'表.pdf'));
+  await receiveAs(JQL.example);
+  assert.match(get('cancelList').textContent,/另选|重新打开/);
+  let picks=0;
+  const previous=get('load').onclick;
+  try {
+    get('load').onclick=()=>{picks++;};
+    get('cancelList').click();
+  } finally { get('load').onclick=previous; }
+  assert.equal(picks,1);
+  assert(!get('review').open);
+  assert.equal(get('name').value,'原批次');
+  assert.match(get('hint').textContent,/继续使用原清单/);
+  assert.equal(get('progress').textContent,'必交 1 / 1');
+  setName('修改后');
+  assert(get('go').disabled && get('save').disabled);
+  get('keepList').click();
+  assert(!get('go').disabled && !get('save').disabled);
+  await receiveAs(newerList);
+  assert(get('review').open);
+  assert.doesNotMatch(get('reviewTitle').textContent,/文件名/);
+  assert.equal(get('reviewText').textContent,'');
+  get('cancelList').click();
+  assert(!get('go').disabled);
+});
+
+test('普通文件、规范化后同码、取不到码和格式错误各走原流程',async()=>{
+  await startList(initial);
+  await receiveAs('\ufeff'+JQL.example.replace(/\n/g,'\r\n').replace('?','？')+'\r\n','交齐了-空白清单-3D6C9-1A173 (2).txt');
+  assert(!get('review').open && !get('save').disabled);
+  await receiveAs(JQL.example,'自制-F3FAE-53118.txt');
+  assert(!get('review').open && !get('save').disabled);
+  const code=JQL.listCode;
+  try {
+    JQL.listCode=async()=>'';
+    await receiveAs(JQL.example);
+    assert(!get('review').open && !get('save').disabled);
+    assert(get('codeLine').hidden);
+  } finally { JQL.listCode=code; }
+  await receiveAs('[报名]\n表\n表');
+  assert(!get('review').open);
+  assert.match(get('listError').textContent,/第 3 行/);
+  assert.doesNotMatch(get('listError').textContent,/F3FAE/);
+  get('keepList').click();
+});
+
+test('慢速清单码核对仍锁定选件，清空或离开页面后旧结果不弹窗、不覆盖新要求',async()=>{
+  for (const leave of [false,true]) {
+    await startList(initial);
+    await waitForCode();
+    const compute=JQL.listCode;
+    let finish;
+    let entered;
+    const checking=new Promise(r=>{entered=r;});
+    JQL.listCode=rule=>JQL.serialize(rule)===JQL.example?new Promise(r=>{finish=r;entered();}):compute(rule);
+    try {
+      const pending=receiveAs(JQL.example);
+      await Promise.race([checking,pending]);
+      assert.equal(typeof finish,'function');
+      assert(get('inputs').inert && get('naming').inert && get('save').disabled && get('go').disabled);
+      JQL.listCode=compute;
+      if (leave) { listeners.pagehide();listeners.pageshow({persisted:true}); }
+      else get('reset').click();
+      await receiveAs(newerList);
+      assert(!get('review').open);
+      finish('3D6C9-1A173');
+      await pending;
+      assert(!get('review').open && !get('save').disabled && !get('inputs').inert);
+      assert.equal(get('progress').textContent,'必交 0 / 5');
+      assert.equal(get('listError').textContent,'');
+    } finally { JQL.listCode=compute; }
+  }
+});
+
+test('同正文也保留两码警告。已选材料和命名必须核对，退出页面清空预览',async()=>{
+  await startList(JQL.example);
+  setName('模拟前缀');
+  selectItem(0,new File(['fixture'],'表.pdf'));
+  await receiveAs(JQL.example,'交齐了-空白清单-请用rc.2或新版-F3FAE-53118 (2).txt');
+  await Promise.all([JQL.listCode(JQL.custom(JQL.example)),JQL.listCode(JQL.custom(newerList))]);
+  assert.match(get('reviewTitle').textContent,/不一致/);
+  assert.match(get('reviewCodes').textContent,/F3FAE-53118.*3D6C9-1A173/);
+  assert.match(get('reviewLoss').textContent,/选件和命名/);
+  assert(get('importFailure').hidden);
+  assert(get('save').disabled && get('go').disabled);
+  listeners.pagehide();
+  assert.equal(get('reviewCodes').textContent,'');
+  assert.equal(get('reviewText').textContent,'');
+  assert(!get('review').open);
+  listeners.pageshow({persisted:true});
+  assert.equal(get('name').value,'');
+  assert(!get('save').disabled && get('importFailure').hidden);
+});
+
+test('旧取码晚于下一次文件选择时，不得提前解除新读取的锁',async()=>{
+  await startList(initial);
+  await waitForCode();
+  let finish,started;
+  const checking=new Promise(resolve=>{started=resolve;});
+  const compute=JQL.listCode;
+  JQL.listCode=()=>new Promise(resolve=>{finish=resolve;started();});
+  try {
+    const first=receiveAs(JQL.example);
+    await Promise.race([checking,first]);
+    assert.equal(typeof finish,'function');
+    JQL.listCode=compute;
+    get('reset').click();
+    let settle;
+    get('load').files=[{name:newerName,size:100,arrayBuffer:()=>new Promise(resolve=>{settle=resolve;})}];
+    const second=get('load').onchange();
+    finish('3D6C9-1A173');
+    await first;
+    assert(!get('review').open && get('inputs').inert && get('save').disabled);
+    settle(new TextEncoder().encode(newerList).buffer);
+    await second;
+    assert.equal(get('progress').textContent,'必交 0 / 5');
+    assert(!get('review').open && !get('inputs').inert && !get('save').disabled);
+  } finally { JQL.listCode=compute; }
+});

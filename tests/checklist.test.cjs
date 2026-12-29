@@ -7,6 +7,19 @@ require('../core.js');
 const { custom, fields, plan, serialize, decodeList } = JQL;
 const fixture = fs.readFileSync(path.resolve(__dirname,'../examples/competition.txt'),'utf8');
 
+test('只认交齐了自己的带码下载名，兼容版本提示和另存的编号',()=>{
+  for (const suffix of ['.txt',' (1).txt','(12).TXT']) {
+    assert.equal(JQL.fileListCode('交齐了-空白清单-F3FAE-53118'+suffix),'F3FAE-53118');
+    assert.equal(JQL.fileListCode('交齐了-空白清单-请用rc.2或新版-f3fae-53118'+suffix),'F3FAE-53118');
+  }
+  for (const name of ['交齐了-空白清单.txt','交齐了-空白清单-请用rc.2或新版.txt','F3FAE-53118.txt',
+    '社团-交齐了-空白清单-F3FAE-53118.txt','交齐了-空白清单-F3FAE-53118-改.txt',
+    '交齐了-空白清单-G3FAE-53118.txt','交齐了-空白清单-F3FAE-53118.txt.pdf',
+    '交齐了-空白清单-请用rcx2或新版-F3FAE-53118.txt','交齐了-空白清单-F3FAE-53118 (甲).txt']) {
+    assert.equal(JQL.fileListCode(name),'',name);
+  }
+});
+
 test('默认、附带与分享清单一致，3 个必交项按清单顺序生成 2 份，缺件只计一次', () => {
   assert.equal(JQL.example, fixture.replace(/\r/g,'').trim());
   const rule = custom(JQL.example);

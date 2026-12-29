@@ -1,24 +1,18 @@
-# 交齐了 0.2.0-rc.3 · 换队命名和共用材料核对
+# 交齐了 0.2.0-rc.4 · 打开清单时核对文件名和正文
 
-**用过 rc.2 的同学请检查文件名。** 逐份改名后，若切回统一前缀换队，再切回逐份命名，可能重新出现旧队名。换批请先点「清空材料」，重新选件和命名。已下载的文件请逐份核对。改前缀不会自动更换选件。
+**补件前请看清单正文。** 若有人改写了空白清单，保留的文件名可能还带着另一版的清单码。rc.3 及之前只显示按正文算出的码。请把页面上的清单码与最新通知相对照，逐项核对必交项和顺序。已经生成的 PDF 也请重新检查。
 
-- 切回逐份命名时，同一前缀保留手动改名。新前缀按组名重新命名。用新前缀成功生成也会清除旧的逐份名称。
-- 同名材料在任一组必交，其他组即使标了选填也会同步加入。旧版可能在未选件时预览成「跳过」。现在制表、换清单和分享预览都会提示共用去向。要从某组排除它，就删掉该组的这一行。匿名件请另起名称。
-- 选填件未添加、更换失败和留空跳过分别显示。可用默认示例练习，只给「参赛声明」加一个问号再试跑，第二份结果从两页减到一页。
+- 打开带码的标准文件名时，若两码不同，将先显示两个码和清单正文。拿不准就点「另选清单」。按 Esc 会保留原有选件，暂停生成和分享。
+- 确认正文就是最新要求时，可选「已核对，使用正文」。应用后重新选件和命名。组织者修改文字后请重新下载空白清单并更新转发说明。
+- 普通自命名文本、直接粘贴和无法计算清单码的浏览器不做文件名核对。清单码不能证明批次、来源、新旧或 PDF 内容。
 
-**用过 rc.1 的同学请注意。** 如果导入新版时报错，旧版可能仍允许按旧要求生成。首次选填件添加失败也可能被当成跳过。若遇到这两种情况，请打开正确的清单，确认是否缺件，重新生成并逐页核对。请保留原件，把两轮同名成品分开存放。
-
-本版会在失败时暂停生成，允许重试或明确继续。更新清单时可查看新增必交、选填改必交和顺序变化。组织者和参与者可以对照清单码。它只用于比较要求，无法检验批次、来源或 PDF 内容。
-
-若空白清单的文件名含「请用rc.2或新版」，请先更新。旧版无法打开以「【盖章】」或「［附页］」这类说明结尾的必交项。需要兼容旧版时，请组织者在所有组统一改用圆括号，核对哪些项目共用后重新分享。
-
-把报名要求写成空白清单，其他人就能在自己的电脑上按顺序生成多份 PDF。一份材料只选一次，每份成品里的具体页码都能查。简体中文界面，桌面浏览器运行，无需账号，不上传文件。
+换批先点「清空材料」。改名不会更换选件。同一材料在任一组必交时，其他组的同名选填处也会同步加入。若该组应排除这一页，删去对应的整行。匿名件和原件用不同标签。
 
 ## 按需下载一个文件
 
-- **第一次体验**　下载 [自助试用包](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.3/JiaQile-0.2.0-rc.3-trial.zip)，完整解压到新文件夹，双击 `START.html`。内含应用、三份虚构材料和一份补件，按照引导完成报名、核对和更新。无需找人配合。
-- **直接使用**　下载 [单文件 HTML](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.3/JiaQile-0.2.0-rc.3.html) 到电脑，用新版浏览器打开。聊天软件或网盘预览可能不会运行脚本。
-- **需要完整离线目录**　下载 [完整离线包](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.3/JiaQile-0.2.0-rc.3-offline.zip)，完整解压后打开 `index.html`，附快速指南和一份参赛清单。
+- **第一次体验**　下载 [自助试用包](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.4/JiaQile-0.2.0-rc.4-trial.zip)，完整解压到新文件夹，双击 `START.html`。内含应用、三份虚构材料和一份补件，按照引导完成报名、核对和更新。无需找人配合。
+- **直接使用**　下载 [单文件 HTML](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.4/JiaQile-0.2.0-rc.4.html) 到电脑，用新版浏览器打开。聊天软件或网盘预览可能不会运行脚本。
+- **需要完整离线目录**　下载 [完整离线包](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.4/JiaQile-0.2.0-rc.4-offline.zip)，完整解压后打开 `index.html`，附快速指南和一份参赛清单。
 
 GitHub 自动列出的 Source code 文件供开发者使用。单页和离线目录的校验值在 `SHA256SUMS.txt`，自助试用包见 `TRIAL-SHA256.txt`。从可信的项目版本页下载。
 
@@ -30,15 +24,11 @@ GitHub 自动列出的 Source code 文件供开发者使用。单页和离线目
 
 ## English
 
-If you used individual names in rc.2 and then changed teams, check the saved filenames. Switching back to individual names could restore an earlier team's name. Clear materials with 清空材料 between teams. Changing the prefix alone leaves the selected files in place.
+A saved checklist can keep the name of a different revision. In rc.3 and earlier, compare the code on screen with the latest notice and check the requirements and order. Recheck existing results if the wrong checklist may have been used.
 
-Individual names now survive a mode switch with the same prefix. Switching back with a different prefix resets names using the new prefix and group titles. Generating successfully with the new prefix also retires old edits.
+This build compares codes in JiaQile's suggested filenames with codes computed from the normalized text. When they differ, 另选清单 lets you choose another file. Escape preserves the current selections and pauses generation and sharing. Choose 已核对，使用正文 only after verifying the displayed text. Re-export edited checklists and update the handoff note.
 
-A document required by one group goes into every matching position, including optional ones. The preview in rc.2 could show a skipped page before selection. This version explains the shared positions during revision and before sharing. Remove the line from groups that should omit the document. Use distinct labels for an anonymous copy and its original.
-
-If an import or a first optional file selection failed in rc.1, check your saved results for omissions. Open the intended list, regenerate and review each page. This build pauses on these errors and shows requirement and order changes. Compare the checklist code with the organizer's notice. It cannot establish recency, authenticity or PDF contents.
-
-Use rc.2 or newer if a required item ends with a qualifier such as 【盖章】 or ［附页］. The rc.1 reader rejects these lists. Sharing now flags this case in the preview and the suggested filename.
+Other filenames, pasted text and browsers without code support require manual checks. Matching codes cannot confirm a batch, authenticity or recency. Clear materials between teams. A document required by one group also appears in every matching optional position.
 
 This desktop prerelease works offline. The interface is in Simplified Chinese. For a guided trial, extract the entire `-trial.zip` and open `START.html`. For the standalone app, save the HTML file and open it locally. The `-offline.zip` contains the unpacked app and quick start. Source code downloads are for developers.
 

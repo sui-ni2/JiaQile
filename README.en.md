@@ -40,6 +40,8 @@ The optional award certificate was skipped. Click 清空材料 (Clear materials)
 
 ### If someone sent you a checklist
 
+**Check the latest notice.** The downloads above are rc.3. An edited text file can still have another revision's name. Compare the code on screen with the notice and check the required items and order. The rc.4 source here shows the text if a code in JiaQile's suggested filename disagrees with it. Choose 另选清单 to pick another file. Escape keeps the current selections and pauses generation and sharing. Choose 已核对，使用正文 only if the displayed text matches the notice. Check other filenames, pasted text and lists without codes line by line.
+
 1. Click 打开清单 (Open checklist) to load their `.txt`. For pasted text, click 编辑清单 (Edit checklist) and then 应用清单 (Apply).
 2. Click 选择 PDF (Choose PDF) or drop one ordinary PDF on each row. You may omit an item if it is optional in every group. The checklist determines page order, regardless of selection order.
 3. Enter a prefix in 文件名前缀. Choose 逐份命名 (Name files individually) for custom names. Changing the prefix keeps the selected files. In rc.3, returning with the same prefix preserves individual edits. A new prefix rebuilds names from group titles. Successfully generating with a new prefix also clears old edits.
@@ -61,6 +63,8 @@ Open the replacement in **the same tab**. With your own files or names, compare 
 The code compares blank requirements only. It cannot verify recency, origin, batch or PDF contents. Check line by line if there is no code. Save each round separately as filenames can repeat. Retry or explicitly skip a failed optional selection. Identical bytes under different labels prompt a check before downloading, especially for anonymous and original versions.
 
 ### If you organize a group
+
+Update the checklist and notice together. After editing a saved text file, check the revised text in the app, download a fresh blank checklist and copy the updated instructions. Share that pair together.
 
 Edit the starter checklist. Give each output a heading in square brackets. Put one item per line and add `?` to optional items. English labels work too.
 

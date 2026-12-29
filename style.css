@@ -74,6 +74,8 @@ button.demo .icon{width:20px;height:20px}
 #reviewRows{max-height:38vh;overflow:auto}
 #reviewRows:empty{display:none}
 #reviewCodes{font-variant-numeric:tabular-nums}
+#reviewText{white-space:pre-wrap;overflow-wrap:anywhere;max-height:26vh;overflow:auto;font:inherit;font-size:14px;line-height:1.55;padding:12px;border:1px solid var(--stroke);background:#f5f8f7;border-radius:9px}
+#reviewText:not([hidden])+#reviewRows{max-height:18vh}
 #review .notice{padding:10px 12px;margin:14px 0 0}
 #review .line{justify-content:flex-end}
 #handoff{user-select:all;background:var(--soft);color:var(--accent);border-radius:8px;padding:12px;overflow-wrap:anywhere}

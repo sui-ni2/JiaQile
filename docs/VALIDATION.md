@@ -1,5 +1,28 @@
 # 交齐了 · 本地验证
 
+## 0.2.0-rc.4 · 清单交接核对 · 2026-12-29 北京时间
+
+源码基线为 [19e55a1](https://github.com/sui-ni2/JiaQile/commit/19e55a1ecb8a3bf961d98ebd115869500067790c)。对照组使用 [rc.3 公开下载件](https://github.com/sui-ni2/JiaQile/releases/tag/v0.2.0-rc.3)，各轮只用虚构文件。
+
+1. 在 Chrome 里应用[修订清单](../examples/competition-revised.txt)，分享空白清单。下载的建议名带 `F3FAE-53118`。另建同名副本，里面写[初版正文](../examples/competition.txt)，正文码为 `3D6C9-1A173`。两个文件分开放置。
+2. 新开 Firefox，导入副本。rc.3 显示已导入和正文码，未指出两码不同。按屏幕要求只选必交项，报名材料第 1、2 页是报名表和在读证明，缺少获奖证书和安全承诺。作为对照，使用正确的修订文件会得到四页。
+3. 本地 rc.4 在使用副本前展示两码及正文。按 Esc 后仍暂停生成与分享。用「另选清单」选对修订文件，依次得到在读证明、报名表、获奖证书和安全承诺。复核文件保持在读证明、参赛声明。材料的固定测试标记分别为 02、01、04、05 和 02、03。独立读取得到的文字标记与逐页渲染均与对照一致。
+4. 自动回归包括带版本提示的标准下载名、浏览器另存编号、同一正文、不同换行、明确接受改写、重新导出、清空和慢读取。普通自命名文本及粘贴沿用原流程。取不到码时按正文人工核对。文件名和清单码均不能用于判断真伪或时效。
+
+Windows 上 Node 22.2 与 24.22.3 各通过 84 项测试。Chromium、Firefox、Chrome、Edge、Playwright WebKit 各核对单文件与解压版，共下载 210 份 PDF、660 页，590 页逐页像素一致，70 页模拟标记和渲染通过。试用包另有 20 份、65 页逐页像素一致。每个版本和每次重跑独立记账。Firefox PDF.js 另打开其中 15 份、47 页。90 次自动可访问性检查未发现所测规则的违规。WebKit 阻断 HTTP(S)，其余使用离线上下文。未观察到应用外连。未验证手机真机、Safari、真实提交或独立使用情况。
+
+| 本地文件 | SHA-256 |
+| --- | --- |
+| `JiaQile-0.2.0-rc.4.html` | `5de732c7291db83919569f4acda713fe74688805fe077ff5a66a9a8806d98197` |
+| `JiaQile-0.2.0-rc.4-offline.zip` | `ce15ffbc489e4dc3da067052a379f181188290ddd81352ceeac4307b0d431c5a` |
+| `JiaQile-0.2.0-rc.4-trial.zip` | `95a77661baeb33526f8608b71f32361ca1ef16f9127907cd432b50a5f4abd8c7` |
+
+### English · rc.4
+
+We placed the initial text under the revised checklist's suggested filename. A fresh rc.3 tab accepted the text and showed its code. Following its requirements produced a two-page application missing the award certificate and safety statement. In the local rc.4 build the reader flagged both codes before replacing work. Retrying the correct revision restored all four application pages in order. The two review pages were unchanged. Text markers and rendered pages matched the control. The comparison only covers supported filenames when codes are available.
+
+Node 22.2 and 24 each passed 84 tests. Five Windows browser environments produced 210 application PDFs (660 pages) across both formats, plus 20 trial PDFs (65 pages). Firefox reopened a subset. All tests used synthetic materials. No application network requests were observed. These checks do not establish user adoption, mobile hardware or Safari support.
+
 ## 0.2.0-rc.3 · 2026-12-29 北京时间
 
 对照 [rc.2 的公开下载件](https://github.com/sui-ni2/JiaQile/releases/tag/v0.2.0-rc.2)，以 [ef727ba](https://github.com/sui-ni2/JiaQile/commit/ef727bad8106f8057c5e96ad5b76b1668be3b4ee) 为源码基线。全部测试采用虚构材料。下列观察限于本地构建和对应测试环境，远端结果见 [GitHub Actions](https://github.com/sui-ni2/JiaQile/actions)。

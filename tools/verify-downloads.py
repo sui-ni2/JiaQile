@@ -75,7 +75,7 @@ def verify(base: Path) -> None:
 
     total = matched = samples = 0
     # Keep archived checks verifiable. Each newer set includes the preceding ones.
-    expected_downloads = {"0.2.0-rc.1": 11, "0.2.0-rc.2": 13}.get(report["version"], 19)
+    expected_downloads = {"0.2.0-rc.1": 11, "0.2.0-rc.2": 13, "0.2.0-rc.3": 19}.get(report["version"], 21)
     for run in report["runs"]:
         documents = [d for d in report["documents"] if d["folder"].startswith(run["id"] + "/")]
         require(run.get("passed") and len(documents) == expected_downloads, "Incomplete browser result")
@@ -90,6 +90,9 @@ def verify(base: Path) -> None:
             ):
                 subset = [(d["name"], d["expectedIds"]) for d in documents if d["folder"] == run["id"] + "/" + group]
                 require(subset == names_and_pages, "Wrong filename or page mapping for " + group)
+        if expected_downloads >= 21:
+            recovered = [(d["name"], d["expectedIds"]) for d in documents if d["folder"] == run["id"] + "/checked-revision"]
+            require(recovered == [("核对组-报名材料.pdf", [2, 1, 4, 5]), ("核对组-资格复核.pdf", [2, 3])], "Wrong checklist after retry")
     require(len(report["documents"]) == expected_downloads * len(report["runs"]), "Incomplete run list")
     for record in report["documents"]:
         data = load(record["folder"] + "/" + record["name"])

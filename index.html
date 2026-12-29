@@ -126,13 +126,14 @@
         <div class="privacy"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><div><strong>文件只在本机处理</strong><p>无需登录，不上传、不代交。关闭页面后请重新选件。</p></div></div>
       </aside>
     </div>
-    <footer><span>单件 ≤ 30 MiB，每批 ≤ 80 MiB、300 页，重复使用按次数计。</span><span>请保留原件，下载后逐页检查。</span><span id="appVersion">交齐了 0.2.0-rc.3</span></footer>
+    <footer><span>单件 ≤ 30 MiB，每批 ≤ 80 MiB、300 页，重复使用按次数计。</span><span>请保留原件，下载后逐页检查。</span><span id="appVersion">交齐了 0.2.0-rc.4</span></footer>
   </div>
 </main>
-<dialog id="review" aria-labelledby="reviewTitle" aria-describedby="reviewSummary reviewLoss">
+<dialog id="review" aria-labelledby="reviewTitle" aria-describedby="reviewCodes reviewSummary reviewLoss">
   <h2 id="reviewTitle"></h2>
   <p id="reviewCodes"></p>
   <p id="reviewSummary"></p>
+  <pre id="reviewText" hidden tabindex="0" aria-label="待用清单正文"></pre>
   <ul id="reviewRows" tabindex="0" aria-label="各组变化"></ul>
   <p id="reviewLoss" class="notice"></p>
   <div class="line">
@@ -170,6 +171,7 @@
   <h3>换人或换批</h3>
   <p>先点「清空材料」，再选件和命名。改前缀不会更换材料。切回逐份命名时，同一前缀保留手动改名，新前缀按组名重新命名。</p>
   <h3>收到补件通知</h3>
+  <p>标准下载名里的清单码与正文不一致时，点「另选清单」。只有确认正文符合最新通知，才点「已核对，使用正文」。手动改过清单后，请重新分享并附上最新说明。</p>
   <p>在原页面打开修订清单，可查看变更。换页后请用清单码对照最新通知，未显示时逐行核对。码只反映清单文字，不能判断新旧、真伪或文件内容。请分开保存两轮同名成品。导入失败时先重新打开正确的 .txt。</p>
   <h3>隐私和文件限制</h3>
   <p>只选来源可信的普通 PDF。加密、数字签名、交互表单或附件等可能被拒绝，不能用它验真、脱敏或保留电子签章。批注、链接、隐藏内容可能保留或改变。请保留原件，人工核对匿名版和原件。</p>

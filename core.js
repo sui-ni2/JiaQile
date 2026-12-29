@@ -80,6 +80,13 @@
     ].join('\n')).join('\n\n');
   }
 
+  // Only interpret this app's suggested names, including a browser copy number.
+  // A code in any other filename may mean something unrelated.
+  function fileListCode(name) {
+    const match = /^交齐了-空白清单-(?:请用rc\.2或新版-)?([0-9a-f]{5}-[0-9a-f]{5})(?: ?\(\d+\))?\.txt$/i.exec(name);
+    return match ? match[1].toUpperCase() : '';
+  }
+
   // A human comparison aid, never an assertion of authenticity or recency.
   async function listCode(rule, subtle = globalThis.crypto?.subtle) {
     const text = serialize(rule);
@@ -224,5 +231,5 @@
     return { missing:[...missing], outputs:missing.size ? [] : outputs, subject };
   }
 
-  globalThis.JQL = { example, custom, fields, filenames, plan, serialize, decodeList, changes, listCode, sharedRequirement };
+  globalThis.JQL = { example, custom, fields, filenames, plan, serialize, decodeList, changes, listCode, fileListCode, sharedRequirement };
 })();

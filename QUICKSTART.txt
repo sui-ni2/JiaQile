@@ -10,6 +10,8 @@
 
 收到清单
 点「打开清单」选择 .txt。也可在「编辑清单」粘贴内容并应用。
+标准下载名与正文的清单码不一致时，点「另选清单」。按 Esc 会保留选件，暂停生成和分享。
+只有核对最新通知、确认正文正确时才点「已核对，使用正文」。改过清单要重新下载并更新说明。
 逐项选择自己的普通 PDF。填写文件名前缀，核对顺序，再生成。
 同名项在任一组必交，会放入所有同名位置，包括选填处。各组都可选时，留空才会全部跳过。
 下载每一份并打开，核对内容、页数、大小、签章与最终文件名，自己提交。
@@ -54,6 +56,9 @@ For revisions, use the same tab. Choose 应用并重选 if prompted. With only s
 can apply immediately. Reselect for the current list. Retry a failed import, or choose 继续使用原清单
 only if the old list applies.
 Retry or explicitly skip a failed optional item. Compare 清单码 with the organizer's notice.
+If the filename code and text disagree, click 另选清单 to choose another file. Escape keeps
+your selections and pauses generation and sharing. Choose 已核对，使用正文 only after checking
+the text against the latest notice. Re-export edited lists and update the instructions.
 This code cannot verify the batch, recency or PDF contents. If absent, compare line by line.
 Save each round in a separate folder as output names can repeat.
 复制说明 copies the steps, version guidance, project URL, output count and available code. Clipboards may sync.

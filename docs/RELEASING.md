@@ -75,8 +75,12 @@ python tools/verify-trial.py work/trial-check-xxxxxx
 1. 在干净的工作区核对修订、许可、文件清单和 CI 状态。检查 Issues 模板和私密漏洞报告入口。不要上传测试证据、真实文档或工作目录。
 2. 确认授权范围后推送经过审阅的源码。主分支和标签各自的 CI 均通过后，将 GitHub Pre-release 草稿指向同一修订，附上上述五项文件，比对哈希再发布。说明可预填待发布的附件地址。发布前，主分支的用户下载入口应继续指向已验证的版本。
 3. 从未登录环境对新附件各下载一次，核对哈希、解压、源码重建和两轮试用。验收成功且有相应授权后，再同步中英文 README 和试用指南。检查 GitHub 渲染出的目标和文档提交 CI。保留旧标签与附件，修复使用新的版本号。参考 [GitHub 发布说明](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository)。
+4. **入口更新完成后**，打开实下载的单文件版，查看「分享空白清单」中的版本和工具地址。从该地址核对中英文首页及试用指南。逐一比较实际渲染的附件地址、标签与前一步已核验的下载记录，避免重复下载。不可让新说明要求的版本高于入口提供的版本。
 
 ## 放行清单 · Acceptance record
+
+- [ ] 将初版正文另存为带修订码的标准建议名，包括浏览器自动加的 ` (1)`。首次打开应显示两码和正文，按 Esc 暂停生成与分享。另选正确的修订清单并逐页核对。若确认使用改写后的正文，再分享时必须使用正文对应的码。
+- [ ] In a fresh tab, open the initial text under the revised list's suggested name. Check both codes, dismiss the dialog and verify that sharing stays paused. Retry the correct revision and confirm the page order. After the guide update, follow the app's handoff URL and compare the rendered links with the verified release URLs without downloading them again.
 
 - [ ] 记录候选版本、修订号、工作区差异、系统、Node 和浏览器版本、两份文件的 SHA-256 与实测状态。区分本地测试、远端 CI、人工试用及未覆盖项。
 - [ ] 同一清单在两队间切换，第一轮手动更改第一份名称，第二轮替换所有材料和统一前缀，只改第二份名称。检查所有名称、页序和内容，改名后沿用选件的提示应随重选减少。保留同前缀下的手动改名。

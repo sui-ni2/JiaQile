@@ -28,6 +28,8 @@
 
 ### 修订与核对
 
+- 仅识别本工具带码的完整建议名，可带版本提示及浏览器追加的 ` (1)` 等数字。导入时先解析正文，再比对标准化正文码。若不一致，使用原替换对话框一次核对两码、正文和已有选件。退出继续暂停，直至成功导入或明确恢复。接收方确认正文后，重新导出以该正文为准。普通名称、粘贴和取不到码的环境按原有流程处理。异步取码期间保持读取锁，检查修订号后才更新页面。
+
 - 以 `serialize(custom(text))` 的 UTF-8 字节计算 SHA-256，取前 5 字节大写十六进制，中间加短横。正文不含末尾换行，下载名为 `交齐了-空白清单-XXXXX-XXXXX.txt`。不可用时回退到无代码的空白清单名，按正文核对。码不参与判定清单相同、较新、可信或合格。
 - 若规范化后的某行以 `】` 或 `］` 结束，该行是带尾注的必交项。标准组名结尾为半角 `]`，选填项结尾为 `?`。rc.1 会把这种必交项当成残缺的标题。分享预览提示更新，并在建议文件名的「空白清单」后加 `-请用rc.2或新版`。不自动改变原文，以免把原本不同的标签合并成同一个共用项。
 - 只比较当前页面前后两份要求。按规范化后的精确组名和材料名匹配，更名按移除和新增呈现。仅比较双方都保留的条目相对次序。整体必交变化对同名项去重，各组变化保留各自的可选性。
@@ -45,6 +47,8 @@
 | 发布与练习材料 | [白名单和 CSP](../tests/release.test.cjs)、[试用包](../tests/pilot.test.cjs) |
 
 ## English summary
+
+The reader checks a code only in JiaQile's suggested filename, including the optional version hint and browser copy number. A mismatch uses the existing replacement dialog. Cancelling keeps generation and sharing paused until the user imports successfully or explicitly resumes. The reading lock and revision check cover the asynchronous comparison. A pasted or ordinarily named checklist needs manual comparison, as does a browser that cannot compute the code.
 
 Individual edits belong to a trimmed, NFC-normalized prefix. Switching to individual names or completing a successful build with another prefix discards those edits. A weak set counts unchanged selections after a name edit. Reselecting a file from disk can give a new object even if the bytes are unchanged. The reminder makes no claim about identity or batch. Mixed required and optional positions share one file. Group removal details list affected labels.
 

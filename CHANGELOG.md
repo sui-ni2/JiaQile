@@ -2,7 +2,12 @@
 
 各版本的文件与发布时间见 [GitHub Releases](https://github.com/sui-ni2/JiaQile/releases)。
 
-## 0.2.0-rc.3 · 换队命名与共用页 / Team names and shared pages
+## 0.2.0-rc.4 · 清单码核对 / Filename and checklist codes
+
+- 标准下载名与正文的清单码不一致时，先展示正文、两个码和变化。另选或取消不会清除现有材料，退出后暂停生成和分享。只在明确确认后使用正文。
+- JiaQile flags a mismatch between the code in a suggested filename and the text inside the file. Inspect the text or select another checklist. Cancelling keeps current selections and pauses generation and sharing.
+
+## [0.2.0-rc.3](https://github.com/sui-ni2/JiaQile/releases/tag/v0.2.0-rc.3) · 换队命名与共用页 / Team names and shared pages
 
 - 修复切回逐份命名时带出旧队名的情况。使用新前缀切回逐份命名或成功生成会清除旧别名。改名时提示还有几项沿用上次选件，改前缀不会换文件。换批请先清空材料。
 - 当同名项在一组必交、另一组选填时，预览和分享窗口会说明哪些位置同步加入。未添加、更换失败与跳过分别显示。删组时列出受影响的材料。清单格式、选件规则和页序不变。
