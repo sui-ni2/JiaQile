@@ -10,6 +10,8 @@
 
 分开标签能避免自动复用，仍须选对两个版本。**工具不会匿名化文件。** 若要求匿名，请按通知用「逐份命名」去掉评审件文件名里的身份信息，另查正文和元数据。
 
+也可以[对照两份已截止通知](docs/PAIRS.md)。同一项目报两奖与实名、匿名双版本，都要生成两份 PDF。哪些材料可以共用，先按通知和实际内容判断。
+
 ```text
 [资格核验]
 报名表
@@ -38,7 +40,9 @@ You can try the optional trial kit without an invitation. Feedback is voluntary.
 
 符合预期即可结束，无需留言。想接着做第二轮时，再点「编辑清单」，**先删掉「参赛声明」后的问号，恢复为必交**。然后只给第二组「在读证明」加问号。应用清单、试跑并生成。因第一组仍必交，两份都包含在读证明，页数回到 2 和 2。再删除第二组「在读证明」整行，保留必交的参赛声明，应用后再试一次。第二份这次只剩参赛声明。与最初把参赛声明改为可选时相比，同样是 1 页，内容已不同。更多变动见[初版](examples/competition.txt)与[修订版](examples/competition-revised.txt)。
 
-发现新的差异时，查重后可用本页开头的模板。只贴虚构文本，说明改了哪一行、预期和实际各有什么。请勿附清单码、文件或截图。
+**想演示另一种页序？** [先查重](https://github.com/sui-ni2/JiaQile/issues?q=is%3Aissue)，再[写一个虚构场景](https://github.com/sui-ni2/JiaQile/issues/new?template=scenario.md)或[离线读模板](.github/ISSUE_TEMPLATE/scenario.md)。说清改了哪一行、希望各份保留什么。没试过可只写预期。账号和文字会公开，请勿附清单码、文件、截图或个人信息。
+
+例如，虚构活动第二轮只收新增的承诺书，报名表不应再出现在补件 PDF 里。说明这一处差异即可。如果程序实际生成的页序与清单不符，请用[问题反馈](https://github.com/sui-ni2/JiaQile/issues/new?template=bug_report.md)提供虚构复现。涉及隐私风险请按[私密报告说明](SECURITY.md)处理。
 
 若贡献代码，参考[成对清单的断言](tests/checklist.test.cjs)，先覆盖变更前后、缺件阻断和共用页顺序。维护者会核对适用范围、来源、许可和测试，决定是否收录到源码或离线示例。发行文件需要列入白名单。
 
@@ -60,6 +64,8 @@ Compare the two historical [course packet examples](docs/COURSE.md). For practic
 
 Separate labels prevent automatic reuse. Select the right versions yourself. JiaQile cannot anonymize documents. If required, use 逐份命名 (Name files individually) to remove identifying information from the review filename. Check the text and metadata too.
 
+[Compare two expired notices](docs/PAIRS.md#english). Two prize nominations and a named and anonymous pair both need two PDFs. Check each requirement and file before reusing it.
+
 Good first contributions include a clearer error message, a small regression test with synthetic pages, a translation fix, or a blank checklist based on a public notice. Give the source, applicable year, limits and expiration. Mark required, optional, shared and version-specific items explicitly. Distinguish source facts from your interpretation.
 
 ### Try a one-character change
@@ -72,7 +78,9 @@ Open the standalone HTML from [Releases](https://github.com/sui-ni2/JiaQile/rele
 
 If everything matches, you are done. For a second exercise, click 编辑清单 again. **Remove the question mark from 参赛声明 first to make the declaration required again.** Add a question mark only to 在读证明 (Enrollment) in group two. Apply, try the samples and generate. Both outputs have two pages again because group one requires Enrollment. Delete the Enrollment line from group two, keeping Declaration required. Apply and try again. The second output now has only Declaration. Compare the two one-page results by content. For more changes, see the [first list](examples/competition.txt) and the [revision](examples/competition-revised.txt).
 
-If you found a new discrepancy, use the links above. Include the changed line and expected and actual page sequences. Omit codes, files, screenshots and personal details. For a code contribution, start with the [paired assertions](tests/checklist.test.cjs) and review the release allowlists.
+**Would you arrange the pages differently?** [Check past issues](https://github.com/sui-ni2/JiaQile/issues?q=is%3Aissue), then [describe a fictional example](https://github.com/sui-ni2/JiaQile/issues/new?template=scenario.md) or [read the template offline](.github/ISSUE_TEMPLATE/scenario.md). Give the changed line and expected contents of each output. If untested, describe the expected result only. Your account and text will be public. Omit codes, files, screenshots and personal details.
+
+For example, a fictional second round might require just the new declaration, with no repeat of the registration form. If the app produces a different order from the checklist, [report a bug](https://github.com/sui-ni2/JiaQile/issues/new?template=bug_report.md) with a fictional reproduction. Follow [private reporting guidance](SECURITY.md) for sensitive issues. For a code contribution, start with the [paired assertions](tests/checklist.test.cjs) and review the release allowlists.
 
 Preserve local work and start on a topic branch. With Node.js 22.2 or newer, run `node --test` before editing. Demonstrate the issue, make a focused change, then run `node --check` on changed scripts, `node --test` and `git diff --check`. Follow [release verification](docs/RELEASING.md) for UI, file-handling and packaging changes. Keep the app functional from local files, with no analytics, sign-in or remote dependencies.
 

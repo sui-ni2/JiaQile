@@ -32,6 +32,44 @@ test('候选快照可独立阅读，Markdown 本地链接与依赖齐全，排�
   }
 });
 
+test('公开规则和虚构场景各有一个可离线阅读的模板，双语入口按意图直达',()=>{
+  const entries=snapshot();
+  const file=name=>entries['JiaQile/'+name];
+  const issues='https://github.com/sui-ni2/JiaQile/issues';
+  const template=id=>issues+'/new?template='+id+'.md';
+  const doc=file('CONTRIBUTING.md');
+  const sections=doc.split('\n## English\n');
+  assert.equal(sections.length,2);
+  for (const id of ['checklist','scenario']) {
+    const name='.github/ISSUE_TEMPLATE/'+id+'.md';
+    const content=file(name);
+    assert(content,name);
+    assert.match(content,/^---\nname: .+\nabout: .+\ntitle: .+\n---\n/);
+    assert.match(content,/账号.*公开/);
+    assert.match(content,/account.*public/i);
+    assert.match(content,/截图/);
+    assert.match(content,/screenshots/i);
+    assert.equal((content.match(/^- /gm)||[]).length,3);
+    for(const section of sections){
+      assert(section.includes(']('+template(id)+')'),id);
+      assert(section.includes(']('+name+')'),name);
+    }
+  }
+  assert.match(file('.github/ISSUE_TEMPLATE/checklist.md'),/Public URL.*deadline/i);
+  assert.doesNotMatch(file('.github/ISSUE_TEMPLATE/scenario.md'),/Public URL/i);
+  assert.match(file('.github/ISSUE_TEMPLATE/scenario.md'),/untested.*practice.*automati/i);
+  for(const path of ['README.md','README.en.md','docs/COURSE.md']){
+    const text=file(path);
+    const lines=text.split('\n').filter(l=>l.includes(']('+template('checklist')+')'));
+    assert.equal(lines.length,path==='docs/COURSE.md'?2:1,path);
+    for(const line of lines){
+      assert(line.includes(']('+issues+'?q=is%3Aissue)'));
+      assert.match(line,/账号.*公开|account.*public/i);
+      assert.match(line,/截图|screenshots/i);
+    }
+  }
+});
+
 test('预发布五项下载与本地审阅件分开，清单覆盖所有交付文件',async()=>{
   const items = await collect();
   const stem = 'JiaQile-'+version;

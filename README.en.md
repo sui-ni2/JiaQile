@@ -6,7 +6,7 @@
 
 **Received a blank `.txt` checklist?** Save the single HTML file below to your computer. Open it locally and click 打开清单. Check the instructions, choose PDFs, enter a prefix or individual names, then generate, download and review each result. No account, uploads or analytics. The interface is in Simplified Chinese.
 
-**Organizing a registration or revision?** [Make a group checklist](#if-you-organize-a-group) · [What goes last in a course packet?](docs/COURSE.md) · [Suggest a public rule](CONTRIBUTING.md)
+**Organizing a registration or revision?** [Make a group checklist](#if-you-organize-a-group) · [Which files can two PDFs share?](docs/PAIRS.md#english) · [Directory or slides?](docs/COURSE.md#english)
 
 **[Download the app](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.5/JiaQile-0.2.0-rc.5.html)** · [Guided trial ZIP](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.5/JiaQile-0.2.0-rc.5-trial.zip) · [Offline folder ZIP](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.5/JiaQile-0.2.0-rc.5-offline.zip) · [v0.2.0-rc.5 prerelease & checksums](https://github.com/sui-ni2/JiaQile/releases/tag/v0.2.0-rc.5)
 
@@ -43,6 +43,8 @@ No invitation or response is needed. The trial can generate an optional local no
 | 模拟同学-资格复核.pdf | **02 Enrollment** | 03 Declaration |
 
 The optional award certificate was skipped. Click 清空材料 (Clear materials) before using your own documents. Never submit practice files.
+
+**Does your notice require a different order?** [Check past issues](https://github.com/sui-ni2/JiaQile/issues?q=is%3Aissue), then [suggest a public rule](https://github.com/sui-ni2/JiaQile/issues/new?template=checklist.md). Link to the public notice page and describe one difference. Your account and text will be public. Omit files, screenshots and personal details.
 
 ### If someone sent you a checklist
 
@@ -104,6 +106,8 @@ Declaration
 - Required counts track selections. The merger checks readability and duplicates within each output. It rejects recognized encryption, signature markers, interactive forms, attachments and some actions. Retain your originals. Links, annotations, bookmarks, accessibility information and hidden content may persist or change.
 - The app does not save your session. Editing, renaming, removing files or switching modes invalidates previous links. Switching modes or applying a different checklist clears selections. Clearing materials keeps the checklist and does not erase originals or downloads. Consider shared devices, cloud-synced folders and browser history. See [privacy and reporting](SECURITY.md).
 - 历史练习 (Historical practice) compares two expired notices from [SWUFE, 2026 intake](https://yzcx.swufe.edu.cn/chaxun/yzb/tms/2026/02fs/01fszb/004cailiao.pdf) and [GUET, 2027 intake](https://www.guet.edu.cn/dept2/2026/0924/c948a160260/page.htm). Use fictional material only. Conditional rules and manual checks are retained for practice. The universities are unaffiliated. Their sites open only when you follow a source link.
+
+Have another use case? [Check past issues](https://github.com/sui-ni2/JiaQile/issues?q=is%3Aissue), then [give a fictional example](https://github.com/sui-ni2/JiaQile/issues/new?template=scenario.md). If untested, describe just what you expect. Your account and text will be public. Omit files, screenshots and personal details. Read the [public requirement](.github/ISSUE_TEMPLATE/checklist.md) and [fictional example](.github/ISSUE_TEMPLATE/scenario.md) templates offline.
 
 ## Development
 

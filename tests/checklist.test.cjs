@@ -286,6 +286,41 @@ test('两份过期课程汇编场景使用与指南一致的清单，区分目�
   }
 });
 
+test('双语对照练习只共用核对过的两项，匿名组需逐项重选，清单码与页序可复验',async()=>{
+  const guide=fs.readFileSync(path.join(__dirname,'../docs/PAIRS.md'),'utf8').replace(/\r/g,'');
+  const lists=[...guide.matchAll(/```text\n([\s\S]+?)\n```/g)].map(m=>m[1]);
+  assert.equal(lists.length,4);
+  const codes=['0DF31-ADF38','DBFBE-0E6DA','B3C6B-FBDBF','43EAD-54C9D'];
+  for (const [i,text] of lists.entries()){
+    const r=custom(text);
+    assert.equal(serialize(r),text);
+    assert.equal(await JQL.listCode(r),codes[i]);
+    assert(guide.includes(codes[i]));
+    const separate=i%2===1;
+    const inputs=fields([r],{});
+    assert.equal(inputs.length,separate?10:6);
+    const picked=new Map(inputs.map((x,n)=>[x.key,n+1]).reverse());
+    const output=plan(r,{name:'练习组'},picked).outputs;
+    const ids=output.map(x=>x.keys.map(k=>picked.get(k)));
+    assert.deepEqual(ids,separate?[[1,2,3,4,5],[6,7,8,9,10]]:[[1,2,3,4],[5,6,3,4]]);
+    if(separate){
+      const review=JQL.identityReview(r,output.map(o=>({...o,ranges:o.keys.map(key=>({key}))})),'练习组');
+      assert.deepEqual(review.anonymous,[1]);
+      assert.deepEqual(review.shared,[]);
+      assert.deepEqual(review.prefixed,[1]);
+    }else{
+      assert.equal(JQL.identityReview(r),null);
+    }
+    for (const {key,label} of inputs){
+      const partial=new Map(picked);
+      partial.delete(key);
+      const blocked=plan(r,{name:'练习组'},partial);
+      assert.deepEqual(blocked.outputs,[]);
+      assert.deepEqual(blocked.missing,[label]);
+    }
+  }
+});
+
 test('贡献指南的虚构示例把原件和匿名版分开，漏选匿名件不能用原件替代',()=>{
   const guide=fs.readFileSync(path.join(__dirname,'../CONTRIBUTING.md'),'utf8').replace(/\r/g,'');
   const block=guide.match(/```text\n(\[资格核验\][\s\S]*?)\n```/);

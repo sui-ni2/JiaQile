@@ -65,7 +65,7 @@
 
 先确认是同一年度、同一单位、同一角色。看清哪一部分要合并，哪一部分另交。给同伴发清单前，用空白标签重写并试跑，另附适用批次、最新通知、命名格式、截止时间和提交渠道。不要转发这里的练习或任何个人材料。
 
-如果发现一条新的公开规则，记录出处、适用期、范围和预期页序即可。[不写代码也能提议](../CONTRIBUTING.md)。不要贴原件、个人信息、清单码或截图。
+你的通知把课件放在别处？[先查重](https://github.com/sui-ni2/JiaQile/issues?q=is%3Aissue)，再[提一条公开规则](https://github.com/sui-ni2/JiaQile/issues/new?template=checklist.md)。贴通知正文的公开网页，注明适用期、范围和另交项。账号和文字会公开，勿附原件、个人信息、清单码或截图。[离线读模板](../.github/ISSUE_TEMPLATE/checklist.md)。
 
 ## English
 
@@ -75,4 +75,6 @@ Copy one **fictional** block above into 编辑清单 (Edit) in a fresh tab, repl
 
 Try a two-page syllabus, six one-page designs, a one-page directory and two pages per handout. A has 9 pages and B has 20. The syllabus should still come first when files are selected in reverse order.
 
-Verify the current notice and your role before preparing anything. Layout, conversion, naming, review and submission remain manual. Never submit samples. [Suggest a different rule](../CONTRIBUTING.md) with a public source and fictional page order only.
+Verify the current notice and your role before preparing anything. Layout, conversion, naming, review and submission remain manual. Never submit samples.
+
+Do the slides go elsewhere? [Check past issues](https://github.com/sui-ni2/JiaQile/issues?q=is%3Aissue), then [suggest a different rule](https://github.com/sui-ni2/JiaQile/issues/new?template=checklist.md). Link to the public notice page, give the applicable dates and scope, and note what goes separately. Your account and text will be public. Omit files, personal details, codes and screenshots. [Read the template offline](../.github/ISSUE_TEMPLATE/checklist.md).

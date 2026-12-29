@@ -6,7 +6,7 @@
 
 **收到空白清单 `.txt`？** 选下方单文件版，保存到电脑再打开。点「打开清单」，对照通知选 PDF，填前缀或逐份命名，生成后逐份下载检查。无需账号，可断网使用。没有上传或遥测。
 
-**负责报名或补件？** [给全组制表](#给全组制表) · [课程汇编要附目录还是课件？](docs/COURSE.md) · [提一条不同的公开要求](CONTRIBUTING.md)
+**负责报名或补件？** [给全组制表](#给全组制表) · [两份 PDF，哪些材料能共用？](docs/PAIRS.md) · [目录还是课件？](docs/COURSE.md)
 
 **[直接下载单文件版](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.5/JiaQile-0.2.0-rc.5.html)** · [自助试用包](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.5/JiaQile-0.2.0-rc.5-trial.zip) · [完整离线包](https://github.com/sui-ni2/JiaQile/releases/download/v0.2.0-rc.5/JiaQile-0.2.0-rc.5-offline.zip) · [预发布版 v0.2.0-rc.5 与校验值](https://github.com/sui-ni2/JiaQile/releases/tag/v0.2.0-rc.5)
 
@@ -37,6 +37,8 @@
 | 模拟同学-资格复核.pdf | **02 在读证明** | 03 参赛声明 |
 
 这轮跳过了可选的获奖证书。试完点「清空材料」。练习文件不能用于提交。
+
+**通知要求的顺序不同？** [先查重](https://github.com/sui-ni2/JiaQile/issues?q=is%3Aissue)，再[提一条公开规则](https://github.com/sui-ni2/JiaQile/issues/new?template=checklist.md)。给出通知正文的公开网页和一处差异即可。账号和文字会公开，勿附文件、截图或个人信息。
 
 **自己完成一次报名和补件。** 在试用包的 `START.html` 里点「打开交齐了」。在新页面导入「练习」中的社团清单，按名称选件，填入「青禾队」。下载后回到原页，一起选中两份成品就能核对。换到补件任务后，换用新版清单和补件，分开存放两轮同名成品。核对只适用于本包的虚构任务。
 
@@ -102,6 +104,8 @@
 - 页面没有自动保存。改名、更换、移除、编辑或切换会撤销旧下载链接。切换模式或应用内容不同的清单需要重新选件。清空材料会保留清单，已下载文件和原件不会被删除。
 - 「历史练习」只用于比较[西财工商管理学院 2026 级](https://yzcx.swufe.edu.cn/chaxun/yzb/tms/2026/02fs/01fszb/004cailiao.pdf)与[桂电信息与通信学院 2027 级](https://www.guet.edu.cn/dept2/2026/0924/c948a160260/page.htm)两份已截止通知。只用虚构材料。条件项和人工核对说明保留在页面内，不能按此申请。校方链接在点击后才打开。项目与两校无隶属关系。
 - 使用可信设备，注意系统缓存、浏览器下载记录和云同步目录。详见[隐私与安全](SECURITY.md)、[本地验证和未覆盖场景](docs/VALIDATION.md)。
+
+想描述一种新用法？[先查重](https://github.com/sui-ni2/JiaQile/issues?q=is%3Aissue)，再[写一个虚构场景](https://github.com/sui-ni2/JiaQile/issues/new?template=scenario.md)。没有试跑可只写预期。账号和文字会公开，勿附文件、截图或个人信息。也可离线阅读[公开规则](.github/ISSUE_TEMPLATE/checklist.md)和[虚构场景](.github/ISSUE_TEMPLATE/scenario.md)两种模板。
 
 ## 参与开发
 
